@@ -11,3 +11,4 @@ App mòbil per a tornejos de Magic: The Gathering Pauper: comptador de vides, re
 1. Puja els fitxers canviats a aquest repositori (GitHub → *Add file* → *Upload files* → *Commit changes*).
 2. Netlify publica sol en un minut.
 3. Cada versió nova ha de tenir el mateix número a `APP_VERSION` (index.html) i a `CACHE` (sw.js).
+Publicat a GitHub Pages
