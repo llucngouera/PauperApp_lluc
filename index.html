@@ -147,6 +147,8 @@ input.f:focus,select.f:focus,textarea.f:focus{border-color:var(--ac)}
 .ctr.r{background:#3a150f;border-color:#b2432f}.ctr.r .ico{background:#e2694f;color:#3a0f08}
 .ctr.k{background:#000;border-color:#6a6a6a}.ctr.k .ico{background:#c9c2bb;color:#111}
 .ctr.c{background:#232423;border-color:#7a7c77}.ctr.c .ico{background:#cfcfca;color:#3a3b38}
+.ctr.g{background:#11230f;border-color:#4f8f3f;grid-column:1/-1;grid-row:1}.ctr.g .ico{background:#86c46f;color:#10260c}
+.sgrid.n2{grid-template-rows:1fr 1fr}
 .cb2{display:grid;grid-template-columns:1.3fr 1fr;gap:5px}
 .cb2 button{min-height:32px;border-radius:9px;border:1px solid var(--s3);background:none;font-size:12px;font-weight:650;color:var(--mu)}
 .cb2 button:active{background:var(--s3)}
@@ -333,7 +335,7 @@ const VALS=["Favorable","Parell","Desfavorable","Sense dades"];
 const CONFS=["Alta","Mitjana","Baixa"];
 const PHASES={swiss:"Suís",top8:"Top 8",top4:"Top 4",final:"Final"};
 const START_LIFE=20, MERGE_MS=2500;
-const APP_VERSION=23; // ha de coincidir amb el número de sw.js
+const APP_VERSION=24; // ha de coincidir amb el número de sw.js
 
 /* ============ Utilitats ============ */
 const $=s=>document.querySelector(s);
@@ -749,23 +751,27 @@ const LIFE=()=>S.casual?S.casualLife:S.life;
 const timerLbl=()=>{const L=LIFE(),n=(L.mg||[]).length;if(!L.t0)return "▶ Inici partida";
   const c=fmtClock((Date.now()-L.t0)/1000);return n?`■ P${n+1} · ${c}`:`■ Fi · ${c}`};
 // Comptadors de Cycle Storm: toca la meitat dreta per sumar i l'esquerra per restar.
-const STORM_CTRS=[["s","Storm","storm"],["r","Vermell","r"],["b","Negre","k"],["c","Incolor","c"]];
+// Comptadors de mana segons el deck (en Casual i en decks nous no n'hi ha)
+const CTRS={storm:[["s","Storm","storm"],["r","Vermell","r"],["b","Negre","k"],["c","Incolor","c"]],
+  spy:[["g","Verd","g"],["b","Negre","k"]]};
+const ctrsFor=()=>S.casual?null:CTRS[S.deck]||null;
 // Icones pròpies (llamp, sol, flama, calavera, rombe) dins d'un cercle del color
 const STORM_ICO={
   s:'<svg viewBox="0 0 16 16"><path fill="currentColor" d="M9.6 1 3.5 9h3.7L5.9 15 12.5 6.6H8.7z"/></svg>',
   w:'<svg viewBox="0 0 16 16"><g fill="currentColor"><circle cx="8" cy="8" r="3.1"/><path d="M8 .8l1 2.6H7zM8 15.2l-1-2.6h2zM.8 8l2.6-1v2zM15.2 8l-2.6 1V7zM2.9 2.9l2.5 1.1-1.4 1.4zM13.1 13.1l-2.5-1.1 1.4-1.4zM13.1 2.9 12 5.4 10.6 4zM2.9 13.1 4 10.6 5.4 12z"/></g></svg>',
   r:'<svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.4 1c.4 2.4-1.4 3.4-2.6 5C4.6 7.6 4 8.8 4 10.2 4 12.9 5.8 15 8 15s4-2 4-4.7c0-1.6-.7-2.7-1.4-3.6-.2 1-.7 1.8-1.5 2.2.4-2.8-.3-5.4-.7-7.9z"/></svg>',
   b:'<svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M8 1.5c-3.3 0-5.5 2.3-5.5 5.3 0 1.8.8 3 1.9 3.8V13c0 .8.6 1.4 1.4 1.4h4.4c.8 0 1.4-.6 1.4-1.4v-2.4c1.1-.8 1.9-2 1.9-3.8 0-3-2.2-5.3-5.5-5.3zM5.7 6.4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm4.6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM8 9.6l-.9 1.6h1.8z"/></svg>',
-  c:'<svg viewBox="0 0 16 16"><path fill="currentColor" d="M8 1.2 14 8l-6 6.8L2 8z"/></svg>'
+  c:'<svg viewBox="0 0 16 16"><path fill="currentColor" d="M8 1.2 14 8l-6 6.8L2 8z"/></svg>',
+  g:'<svg viewBox="0 0 16 16"><path fill="currentColor" d="M8 .8 3.2 7h2.6L2.6 11.4H7V15h2v-3.6h4.4L10.2 7h2.6z"/></svg>'
 };
-const stormPanelH=st=>`<div class="spanel"><div class="sgrid">
-  ${STORM_CTRS.map(([k,l,cls])=>`<div class="ctr ${cls}" data-act="ctr" data-k="${k}" role="button" aria-label="${l}: toca a l'esquerra per restar i a la dreta per sumar"><i class="mid"></i>
+const stormPanelH=st=>{const list=ctrsFor()||[];return `<div class="spanel"><div class="sgrid n${list.length}">
+  ${list.map(([k,l,cls])=>`<div class="ctr ${cls}" data-act="ctr" data-k="${k}" role="button" aria-label="${l}: toca a l'esquerra per restar i a la dreta per sumar"><i class="mid"></i>
     <span class="ico">${STORM_ICO[k]}</span><b id="n-s${k}">${st[k]||0}</b></div>`).join("")}
   </div>
   <div class="cb2"><button data-act="stormturn">↺ Nou torn</button><button data-act="stormclose">Amagar</button></div>
- </div>`;function lifeH(){
+ </div>`};function lifeH(){
   const L=LIFE(),c=activeCtx(),st=L.storm||{};
-  const stormOK=!S.casual&&S.deck==="storm"; // només amb Cycle Storm, i amagat fins que l'obres
+  const stormOK=!!ctrsFor(); // Cycle Storm i Spy Combo, amagat fins que l'obres (no revela l'arquetip)
   const mg=L.mg||[],wins=w=>mg.filter(g=>g.res===(w==="me"?"W":"L")).length;
   const half=(w,label)=>{const wide=w==="me"&&stormOK&&st.open;
    return `<section class="half ${w} ${wide?"wide":""}"><div class="lifecol tz" data-w="${w}" role="group" aria-label="Vides ${h(label)}: toca a l'esquerra per restar i a la dreta per sumar">
@@ -1506,7 +1512,7 @@ const A={
     el.classList.remove("fu","fd");void el.offsetWidth;el.classList.add(up?"fu":"fd");
     clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("fu","fd"),220);
   },
-  stormturn(){const st=LIFE().storm;if(!st)return;for(const [k] of STORM_CTRS){st[k]=0;const n=$("#n-s"+k);if(n)n.textContent=0}save()},
+  stormturn(){const st=LIFE().storm;if(!st)return;for(const [k] of ctrsFor()||[]){st[k]=0;const n=$("#n-s"+k);if(n)n.textContent=0}save()},
   lifereset(){
     const L=LIFE();
     if(S.casual){ // en Casual només tornen les vides a 20: el temps i el marcador del matx continuen
@@ -1551,7 +1557,7 @@ const A={
       }else{ // el matx continua: vides a 20 i el cronòmetre segueix
         (L.mg=L.mg||[]).push({res:g.res,dur:g.dur});
         L.me=L.opp=START_LIFE;L.log=[];L.gs=now;
-        if(L.storm)for(const [k] of STORM_CTRS)L.storm[k]=0;
+        if(L.storm)for(const k in L.storm)if(k!=="open")L.storm[k]=0;
         msg+=` · ${sc.w}-${sc.l} · partida ${games.length+1}, el temps continua`;
       }
       save();closeSheet();render();toast(msg);
