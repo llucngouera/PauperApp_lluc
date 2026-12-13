@@ -288,7 +288,7 @@ const VALS=["Favorable","Parell","Desfavorable","Sense dades"];
 const CONFS=["Alta","Mitjana","Baixa"];
 const PHASES={swiss:"Suís",top8:"Top 8",top4:"Top 4",final:"Final"};
 const START_LIFE=20, MERGE_MS=2500;
-const APP_VERSION=15; // ha de coincidir amb el número de sw.js
+const APP_VERSION=16; // ha de coincidir amb el número de sw.js
 
 /* ============ Utilitats ============ */
 const $=s=>document.querySelector(s);
@@ -371,8 +371,8 @@ function load(){
 /* ============ Núvol (Supabase) ============ */
 // Adreça i clau pública del projecte de Supabase (Settings → API). La clau "publishable"/"anon" és pública:
 // la seguretat la fan les regles de la base de dades (cada usuari només veu les seves dades).
-const SB_URL="";
-const SB_KEY="";
+const SB_URL="https://kevnujyuriwiswotsdcx.supabase.co";
+const SB_KEY="sb_publishable_p468LeSDAQJZzNHghAQ0Kw_kt6yr5_f";
 const KEY_AUTH="pauper.auth", KEY_SYNC="pauper.sync", KEY_PRESYNC=KEY+".abans-nuvol";
 // Què es comparteix entre dispositius. La resta (vides de la partida en curs, deck triat, pantalla) és de cada mòbil.
 const SYNC_FIELDS=["v","seed","decks","plans","tournaments","loose","active"];

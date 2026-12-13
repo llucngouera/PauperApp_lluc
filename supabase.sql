@@ -33,6 +33,9 @@ drop policy if exists "llegir el meu historial" on public.app_state_history;
 create policy "llegir el meu historial" on public.app_state_history
   for select to authenticated using (auth.uid() = user_id);
 -- (No hi ha permís per escriure directament: només es pot escriure amb la funció de sota.)
+-- Els projectes nous de Supabase no donen permisos de lectura per defecte: els donem només als usuaris que han entrat.
+grant select on public.app_state, public.app_state_history to authenticated;
+revoke all on public.app_state, public.app_state_history from anon;
 
 -- 4) Desar: només desa si ningú altre ha desat entremig (p_base = l'última versió que coneix el mòbil).
 create or replace function public.push_state(p_data jsonb, p_base bigint, p_device text default null)
