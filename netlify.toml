@@ -1,0 +1,24 @@
+# Netlify: publica l'app tal qual (no cal compilar res).
+[build]
+  publish = "."
+
+# La pàgina i el service worker sempre es comproven al servidor: així el mòbil rep la versió nova de seguida.
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Cache-Control = "no-cache"

@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0a0b0a">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pauper">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Pauper</title>
+<style>
+/* Tema: mana negre / pantà. Negre amb un punt de verd, text color os, accents apagats. */
+:root{--bg:#0a0b0a;--s1:#121412;--s2:#1b1e1b;--s3:#2a2e2a;--tx:#e8e4da;--mu:#8b8e86;--ac:#d9d3c5;--gr:#86b07c;--rd:#d0716b;--am:#c9a55e;--r:12px;
+ --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;overscroll-behavior:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{touch-action:manipulation;cursor:pointer}
+button:disabled{opacity:.35}
+[hidden]{display:none!important}
+header{flex:none;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 6px) 14px 6px;min-height:48px;border-bottom:1px solid var(--s2)}
+#deckbtn{flex:none;background:none;border:0;padding:6px 0;min-height:36px;font-family:var(--serif);font-size:18px;font-weight:700;letter-spacing:.01em}
+#deckbtn span{color:var(--mu);font-size:13px;margin-left:4px}
+header .ctx{margin-left:auto;font-size:13px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 28px}
+main.full{padding:0;overflow:hidden}
+nav{flex:none;display:flex;border-top:1px solid var(--s2);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;min-width:0;background:none;border:0;color:var(--mu);min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--tx)}
+h2,h3{font-family:var(--serif);font-variant-numeric:lining-nums;font-weight:700}
+h2{font-size:23px;margin:4px 0 2px}
+h3{font-size:20px;margin:0 0 12px}
+h4{margin:0 0 6px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:650}
+p{margin:6px 0}
+.mu{color:var(--mu)} .sm{font-size:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;padding:0 16px;border-radius:var(--r);border:1px solid var(--s3);background:none;font-weight:650;font-size:16px;text-align:center}
+.btn:active,.li:active{background:var(--s2)}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--bg)}
+.btn.pri:active{background:#bdb7a9}
+.btn.dng{color:var(--rd)}
+.btn.ghost{border-color:transparent}
+.btn.slim{min-height:46px;font-size:15px}
+.back{background:none;border:0;color:var(--mu);font-weight:650;padding:8px 0;min-height:44px;font-size:15px}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.stack>*+*{margin-top:8px}
+.card{border:1px solid var(--s2);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.li{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:12px 14px;margin-bottom:8px;text-align:left;background:var(--s1);border:0;border-radius:var(--r)}
+.li .grow{flex:1;min-width:0}
+.li .t{font-weight:650;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .s{font-size:14px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .chev{color:var(--mu);font-size:20px}
+.b{display:inline-block;padding:2px 9px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap;border:1px solid var(--s3);color:var(--mu);font-variant-numeric:tabular-nums}
+.b.good{color:var(--gr);border-color:rgba(134,176,124,.45)}
+.b.mid{color:var(--am);border-color:rgba(201,165,94,.45)}
+.b.bad{color:var(--rd);border-color:rgba(208,113,107,.45)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.score{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.score.good{color:var(--gr)}.score.bad{color:var(--rd)}.score.mid{color:var(--am)}.score.none{color:var(--mu)}
+.empty{color:var(--mu);text-align:center;padding:24px 8px}
+/* formularis */
+label.l{display:block;font-size:14px;color:var(--mu);font-weight:600;margin:14px 0 6px}
+input.f,select.f,textarea.f{width:100%;min-height:52px;padding:12px 14px;border-radius:var(--r);border:1px solid var(--s3);background:var(--s1);font-size:16px;outline:none}
+textarea.f{min-height:110px;resize:vertical;line-height:1.45}
+input.f:focus,select.f:focus,textarea.f:focus{border-color:var(--ac)}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;min-width:0;min-height:54px;border-radius:var(--r);border:1px solid var(--s3);background:none;font-weight:650;font-size:16px;padding:0 4px}
+.seg button.on{background:var(--ac);border-color:var(--ac);color:var(--bg)}
+.seg button.on.W{background:var(--gr);border-color:var(--gr)}
+.seg button.on.L{background:var(--rd);border-color:var(--rd)}
+.seg button.on.D{background:var(--am);border-color:var(--am)}
+.step{display:flex;align-items:center;justify-content:space-between;gap:6px;border:1px solid var(--s3);border-radius:var(--r);padding:4px}
+.step button{width:50px;height:46px;border-radius:9px;border:0;background:var(--s2);font-size:24px;font-weight:600}
+.step span{font-size:22px;font-weight:800;min-width:28px;text-align:center}
+.warn{border:1px solid rgba(201,165,94,.45);color:var(--am);border-radius:var(--r);padding:10px 12px;font-size:14px;margin-top:10px}
+.ok{color:var(--gr)}
+/* side */
+.sidebox{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.in,.out{border-radius:var(--r);padding:10px 12px;border:1px solid var(--s3)}
+.in{border-color:rgba(134,176,124,.4)}.out{border-color:rgba(208,113,107,.4)}
+.in h4{color:var(--gr)}.out h4{color:var(--rd)}
+.in ul,.out ul{margin:0;padding:0;list-style:none}
+.in li,.out li{font-weight:650;font-size:16px;padding:3px 0;line-height:1.25}
+.in li .n,.out li .n{display:inline-block;min-width:28px;font-variant-numeric:tabular-nums}
+.plan{margin-top:12px;font-size:15.5px;line-height:1.5;white-space:pre-wrap}
+.search{position:sticky;top:-14px;background:var(--bg);padding:0 0 10px;margin:0 0 4px;z-index:2}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--s3)}
+.dot.good{background:var(--gr)}.dot.mid{background:var(--am)}.dot.bad{background:var(--rd)}
+/* vides */
+.life{display:grid;grid-template-rows:1fr auto 1fr;height:100%}
+.half{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 12px;min-height:0}
+.life.rot .half.opp{transform:rotate(180deg)}
+.hl{font-size:13px;font-weight:650;color:var(--mu);letter-spacing:.09em;text-transform:uppercase;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.num{font-size:min(28vw,20vh);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em;margin:2px 0 8px}
+.num.dead{color:var(--rd)}
+.delta{position:absolute;top:10px;right:16px;font-size:26px;font-weight:800;opacity:0;transition:opacity .4s}
+.delta.show{opacity:1}
+.delta.neg{color:var(--rd)}.delta.pos{color:var(--gr)}
+.btns{display:grid;grid-template-columns:1fr 1.4fr 1.4fr 1fr;gap:8px;width:100%;max-width:520px}
+.btns button{height:min(78px,10.5vh);min-height:54px;border-radius:14px;border:1px solid var(--s3);background:none;font-size:21px;font-weight:700;color:var(--mu)}
+.btns button.big{background:var(--s1);font-size:30px;color:var(--tx)}
+.btns button:active{background:var(--s3)}
+.lifebar{display:grid;grid-template-columns:1fr 1fr 1.6fr .55fr;gap:6px;padding:8px;border-top:1px solid var(--s2);border-bottom:1px solid var(--s2)}
+.lifebar button{min-height:50px;border-radius:var(--r);border:1px solid var(--s3);background:none;font-size:14px;font-weight:650;padding:0 4px;font-variant-numeric:tabular-nums}
+.lifebar button.pri{background:var(--ac);border-color:var(--ac);color:var(--bg)}
+.lifebar button.run{border-color:var(--ac);color:var(--ac)}
+/* historial de vides: dues columnes, com un bloc de paper */
+.pad{max-width:320px;margin:0 auto}
+.pr{display:grid;grid-template-columns:1fr 1fr}
+.pr>span{display:flex;align-items:baseline;justify-content:center;padding:7px 0;font-size:25px;font-weight:750;font-variant-numeric:tabular-nums}
+.pr>span:first-child{border-right:1px solid var(--s3)}
+.pr>span.dim{color:var(--mu);font-weight:400}
+.pr i{font-style:normal;font-size:14px;font-weight:650;width:44px;text-align:center}
+.pr i.neg{color:var(--rd)}.pr i.pos{color:var(--gr)}
+.pr.ph>span{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--mu);font-weight:650;border-bottom:1px solid var(--s3);padding-bottom:9px}
+/* estadístiques */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tile{border:1px solid var(--s2);border-radius:var(--r);padding:12px 14px}
+.tile .k{font-size:12px;color:var(--mu);font-weight:650;letter-spacing:.09em;text-transform:uppercase}
+.tile .v{font-size:34px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.tile .s{font-size:14px;color:var(--mu);font-variant-numeric:tabular-nums}
+.srow{padding:10px 0;border-bottom:1px solid var(--s2)}
+.srow:last-child{border-bottom:0}
+.srow .top{display:flex;align-items:baseline;gap:10px}
+.srow .t{flex:1;min-width:0;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .pv{font-weight:800;font-variant-numeric:tabular-nums;font-size:17px}
+.srow .s{font-size:13.5px;color:var(--mu);font-variant-numeric:tabular-nums;margin-top:1px}
+.meter{position:relative;height:6px;border-radius:3px;background:var(--s2);margin-top:8px}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--gr)}
+.meter b{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--mu)}
+/* full inferior, selector de deck, avisos */
+#sheet{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(0,0,0,.7)}
+#sheet.hidden,#deck.hidden{display:none}
+#sheet .pane{background:var(--bg);border-radius:18px 18px 0 0;max-height:94vh;max-height:94dvh;overflow-y:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--s3)}
+#deck{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 24px);overflow-y:auto}
+#deck .brand{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mu);font-weight:650}
+#deck h2{font-size:min(28px,6.6vw);margin:6px 0 22px;white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ac);color:var(--bg);padding:10px 16px;border-radius:var(--r);font-weight:650;font-size:15px;z-index:80;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+.banner{display:block;width:100%;text-align:left;background:none;border:0;color:var(--rd);border-bottom:1px solid rgba(208,113,107,.45);padding:8px 14px;font-size:14px;font-weight:600}
+.banner.info{color:var(--am);border-bottom-color:rgba(201,165,94,.35)}
+#cloudbtn{flex:none;width:36px;height:36px;margin-right:-6px;display:grid;place-items:center;background:none;border:0;color:var(--mu)}
+#cloudbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+#cloudbtn.ok{color:var(--gr)}#cloudbtn.ok svg{fill:rgba(134,176,124,.18)}
+#cloudbtn.pend,#cloudbtn.offline,#cloudbtn.busy{color:var(--am)}#cloudbtn.err,#cloudbtn.conflict{color:var(--rd)}
+#cloudbtn.busy svg{animation:cl 1s ease-in-out infinite alternate}@keyframes cl{to{opacity:.3}}
+</style>
+</head>
+<body>
+<header><button id="deckbtn" data-act="deckpick" aria-label="Canviar de deck"></button><div class="ctx" id="ctx"></div><button id="cloudbtn" data-act="cloud" aria-label="Núvol" hidden><svg viewBox="0 0 24 24"><path d="M7 18h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.3 9.2 4.4 4.4 0 0 0 7 18z"/></svg></button></header>
+<div id="banner"></div>
+<main id="view"></main>
+<nav>
+  <button data-act="tab" data-tab="life"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Vides</button>
+  <button data-act="tab" data-tab="tour"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M9 20h6"/></svg>Torneig</button>
+  <button data-act="tab" data-tab="side"><svg viewBox="0 0 24 24"><path d="M6 8h12l-3-3M18 16H6l3 3"/></svg>Side</button>
+  <button data-act="tab" data-tab="stats"><svg viewBox="0 0 24 24"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg>Estadístiques</button>
+</nav>
+<div id="sheet" class="hidden"><div class="pane" id="pane"></div></div>
+<div id="deck" class="hidden"></div>
+<div id="toast"></div>
+<input type="file" id="imp" accept=".json,application/json" hidden>
+
+<script>
+"use strict";
+/* ============ Dades inicials de Spy Combo (de Spy_Combo_Side_Pauper_v5.xlsx, Paupergeddon 2026) ============ */
+const PLANS0 = [
+ {name:"Mono Red Madness",meta:10.77,d2:12.8,conv:15.7,wr:39,val:"Desfavorable",prio:1,conf:"Alta",alias:["Rakdos Madness","Pinger Burn","Mono Black Burn"],
+  ins:[[3,"Accursed Marauder"],[2,"Vitu-Ghazi Inspector"]],outs:[[3,"Mesmeric Fiend"],[1,"Gatecreeper Vine"],[1,"Masked Vandal"]],
+  pla:"Combo ràpid i bones mans, sense lifegain (Hypergeomancer). Marauder ×3: normalment només tenen una criatura que valgui la pena. Inspector bloqueja i guanya vida. Fiend fora."},
+ {name:"Spy Combo (mirall)",meta:8.36,d2:12.2,conv:19.2,wr:50,val:"Parell",prio:2,conf:"Alta",alias:["Dredge","Walls","Cycling Storm"],
+  ins:[[2,"Faerie Macabre"],[1,"Mesmeric Fiend (4a)"]],outs:[[2,"Masked Vandal"],[1,"Gatecreeper Vine"]],
+  pla:"Guanya qui combi primer. Macabre en resposta al Dread Return exilia el seu Lotleth Giant. Fiend treu Spy o Dread Return. Ells també porten 2 Macabre (100% de les llistes al Paupergeddon)."},
+ {name:"Dimir Faeries",meta:7.07,d2:6.71,conv:12.5,wr:50.5,val:"Parell",prio:3,conf:"Mitjana",alias:[],
+  ins:[[2,"Scattershot Archer"],[2,"Vitu-Ghazi Inspector"],[1,"Mesmeric Fiend (4a)"]],outs:[[1,"Gatecreeper Vine"],[2,"Wall of Roots"],[2,"Quirion Ranger"]],
+  pla:"~7,6 counters de mitjana al main (Paupergeddon). Archer trenca les fades i Baleful Strix; Inspector amb abast; Fiend com a sonda. Mantén els Vandal (ponts, Relic). Hunter NO."},
+ {name:"Grixis Affinity",meta:6.35,d2:3.05,conv:6.3,wr:54.5,val:"Parell",prio:5,conf:"Mitjana",alias:["Whale Combo"],
+  ins:[[1,"Undergrowth Leopard"],[1,"Mesmeric Fiend (4a)"]],outs:[[1,"Gatecreeper Vine"],[1,"Quirion Ranger"]],
+  pla:"Canvis mínims. Leopard i Vandal per al hate d'artefacte; Fiend per a Counterspell o Fling."},
+ {name:"Mono Blue Terror",meta:5.55,d2:9.76,conv:23.2,wr:52.5,val:"Parell",prio:6,conf:"Mitjana",alias:["Dimir Terror"],
+  ins:[[3,"Accursed Marauder"],[2,"Scattershot Archer"],[1,"Mesmeric Fiend (4a)"]],outs:[[4,"Masked Vandal"],[1,"Gatecreeper Vine"],[1,"Wall of Roots"]],
+  pla:"L'únic matchup on Vandal no té objectius. Marauder edicta el Tolarian Terror; Archer mata Faerie Seer/Spellstutter; Fiend com a sonda contra counters. Hunter NO (voladors)."},
+ {name:"Boros Moxite",meta:4.98,d2:6.1,conv:16.1,wr:53,val:"Parell",prio:7,conf:"Mitjana",alias:[],
+  ins:[[2,"Vitu-Ghazi Inspector"],[1,"Flaring Pain"],[1,"Mesmeric Fiend (4a)"]],outs:[[1,"Gatecreeper Vine"],[2,"Wall of Roots"],[1,"Quirion Ranger"]],
+  pla:"Glint Hawk i Kor Skyfisher (voladors) + 2 Prismatic Strands al main + ~1,9 de hate de cementiri al main i ~2,7 al side. Inspector contra els voladors; Flaring Pain i Fiend contra Strands. Vandal es queda (Moxite, ponts, Relic). Hunter NO."},
+ {name:"Dimir Control",meta:4.98,d2:3.66,conv:9.7,wr:39,val:"Desfavorable",prio:4,conf:"Mitjana",alias:["Mono Black Devotion"],
+  ins:[[2,"Avenging Hunter"],[1,"Mesmeric Fiend (4a)"],[1,"Swamp"]],outs:[[2,"Wall of Roots"],[1,"Gatecreeper Vine"],[1,"Quirion Ranger"]],
+  pla:"Pla B amb Hunter: la iniciativa dona valor encara que el matin, i la 1a sala busca una terra. Swamp per jugar més midrange. Fiend com a sonda; Spy + Dread Return juga al voltant d'un sol counter. Si porten Strix o Mystic: +2 Archer."},
+ {name:"Mono Red Rally",meta:4.74,d2:3.05,conv:8.5,wr:68.5,val:"Favorable",prio:11,conf:"Alta",alias:["Mono Green Stompy"],
+  ins:[[2,"Vitu-Ghazi Inspector"]],outs:[[2,"Mesmeric Fiend"]],
+  pla:"Molt favorable. Inspector contra go-wide."},
+ {name:"Elves",meta:4.1,d2:1.83,conv:5.9,wr:48,val:"Parell",prio:8,conf:"Mitjana",alias:["Petitioners Mill","Pizza Combo"],
+  ins:[[1,"Mesmeric Fiend (4a)"]],outs:[[1,"Gatecreeper Vine"]],
+  pla:"Cursa. No sobresidejar. Fiend treu Distant Melody o el hate."},
+ {name:"Gruul Storm",meta:3.78,d2:4.88,conv:17,wr:44,val:"Desfavorable",prio:9,conf:"Mitjana",alias:[],
+  ins:[[3,"Accursed Marauder"],[1,"Mesmeric Fiend (4a)"]],outs:[[2,"Masked Vandal"],[1,"Gatecreeper Vine"],[1,"Wall of Roots"]],
+  pla:"Marauder ×3 (Hypergeomancer): els reductors de cost (Goblin Anarchomancer, Thornscape Familiar) són la seva criatura clau. Cap interacció al main; al side ~2,6 Weather the Storm: busca la línia de doble Giant o el Hydra."},
+ {name:"Eldrazi Tron",meta:3.05,d2:1.83,conv:7.9,wr:null,val:"Sense dades",prio:10,conf:"Baixa",alias:[],
+  ins:[[1,"Mesmeric Fiend (4a)"],[1,"Undergrowth Leopard"]],outs:[[1,"Gatecreeper Vine"],[1,"Wall of Roots"]],
+  pla:"~2,7 de hate de cementiri al main (Relic, Bog) i Crop Rotation: Fiend i Leopard/Vandal. Bramble Wurm (trample) pot robar la iniciativa: Hunter NO."},
+ {name:"Esper Affinity",meta:2.97,d2:3.66,conv:16.2,wr:65,val:"Favorable",prio:12,conf:"Mitjana",alias:[],
+  ins:[[1,"Undergrowth Leopard"],[1,"Mesmeric Fiend (4a)"]],outs:[[1,"Gatecreeper Vine"],[1,"Quirion Ranger"]],
+  pla:"Canvis mínims. Leopard = 5è Vandal contra Relic, Nihil i Soul-Guide Lantern; Fiend contra counters. Hunter NO (voladors)."},
+ {name:"Monster Tron",meta:2.41,d2:0.61,conv:3.3,wr:57.5,val:"Favorable",prio:13,conf:"Mitjana",alias:[],
+  ins:[[2,"Avenging Hunter"],[1,"Mesmeric Fiend (4a)"]],outs:[[2,"Wall of Roots"],[1,"Gatecreeper Vine"]],
+  pla:"Hunter contra control lent; els teus murs defensen la iniciativa. Fiend treu Ghostly Flicker o Pulse of Murasa. Vandal per a Relic."},
+ {name:"Altar Tron",meta:1.85,d2:1.83,conv:13,wr:null,val:"Sense dades",prio:14,conf:"Baixa",alias:[],
+  ins:[[2,"Avenging Hunter"],[1,"Mesmeric Fiend (4a)"]],outs:[[2,"Wall of Roots"],[1,"Gatecreeper Vine"]],
+  pla:"~3,5 Weather the Storm al main i ~2,3 més al side: busca doble Dread Return + doble Giant o el Hydra OTK. Fiend treu el Weather. Hunter contra un deck lent sense voladors."},
+ {name:"Bogles",meta:1.77,d2:3.05,conv:22.7,wr:67.5,val:"Favorable",prio:21,conf:"Alta",alias:["Mono Green Infect","Mono White Heroic","Hot Dogs"],
+  ins:[[3,"Accursed Marauder"],[1,"Flaring Pain"]],outs:[[1,"Gatecreeper Vine"],[2,"Wall of Roots"],[1,"Quirion Ranger"]],
+  pla:"L'edicte ignora el hexproof. Flaring Pain contra Prismatic Strands o Ethereal Haze. Vandal es queda per a les auras."},
+ {name:"White Weenie",meta:1.69,d2:0.61,conv:4.8,wr:69,val:"Favorable",prio:23,conf:"Mitjana",alias:[],
+  ins:[[2,"Vitu-Ghazi Inspector"],[1,"Flaring Pain"],[1,"Mesmeric Fiend (4a)"]],outs:[[1,"Gatecreeper Vine"],[2,"Wall of Roots"],[1,"Quirion Ranger"]],
+  pla:"Inspector contra go-wide; Flaring Pain i Fiend contra Prismatic Strands i Thraben Charm."},
+ {name:"4c Affinity",meta:1.53,d2:2.44,conv:21.1,wr:null,val:"Sense dades",prio:15,conf:"Mitjana",alias:[],
+  ins:[[1,"Undergrowth Leopard"],[1,"Mesmeric Fiend (4a)"]],outs:[[1,"Gatecreeper Vine"],[1,"Wall of Roots"]],
+  pla:"~3,3 Cryogen Relic al main (stun): Quirion Ranger i Vandal/Leopard hi responen. ~2,1 de hate de cementiri al main. Glint Hawk: Hunter NO."},
+ {name:"Mono Blue Faeries",meta:1.29,d2:0,conv:0,wr:53,val:"Parell",prio:17,conf:"Mitjana",alias:[],
+  ins:[[2,"Scattershot Archer"],[2,"Vitu-Ghazi Inspector"],[1,"Mesmeric Fiend (4a)"]],outs:[[1,"Gatecreeper Vine"],[2,"Wall of Roots"],[2,"Quirion Ranger"]],
+  pla:"Com Dimir Faeries; ~8,3 counters al main."},
+ {name:"Naya Gates",meta:1.21,d2:3.05,conv:33.3,wr:null,val:"Sense dades",prio:18,conf:"Mitjana",alias:["Cawgate","Mardu Gates","Selesnya Gates","En-Kor Combo"],
+  ins:[[1,"Flaring Pain"],[1,"Mesmeric Fiend (4a)"]],outs:[[1,"Gatecreeper Vine"],[1,"Wall of Roots"]],
+  pla:"~3,9 Prismatic Strands i ~2,8 Thraben Charm al main (Paupergeddon). Flaring Pain i Fiend són la clau. Conversió del 33% al Paupergeddon: compte amb aquest deck."},
+ {name:"Jund Wildfire",meta:1.21,d2:0,conv:0,wr:42,val:"Desfavorable",prio:16,conf:"Baixa",alias:[],
+  ins:[[1,"Swamp"],[2,"Avenging Hunter"],[1,"Mesmeric Fiend (4a)"]],outs:[[2,"Wall of Roots"],[2,"Quirion Ranger"]],
+  pla:"Swamp contra Cleansing Wildfire. Fiend treu Krark-Clan Shaman o removal. Hunter sobreviu a Shaman i Cannonade. Vandal per a Nihil i terres indestructibles."},
+ {name:"Izzet Control",meta:1.21,d2:0,conv:0,wr:null,val:"Sense dades",prio:18,conf:"Baixa",alias:[],
+  ins:[[1,"Mesmeric Fiend (4a)"],[2,"Avenging Hunter"],[2,"Scattershot Archer"]],outs:[[2,"Wall of Roots"],[2,"Quirion Ranger"],[1,"Gatecreeper Vine"]],
+  pla:"~6,3 counters al main (4 Counterspell). Fiend com a sonda; Hunter com a pla B; Archer mata les fitxes de Murmuring Mystic, que si no et robarien la iniciativa."},
+ {name:"Flicker Tron",meta:1.13,d2:1.83,conv:21.4,wr:null,val:"Sense dades",prio:22,conf:"Baixa",alias:["Pingers Tron"],
+  ins:[[1,"Mesmeric Fiend (4a)"],[2,"Faerie Macabre"],[2,"Avenging Hunter"]],outs:[[2,"Wall of Roots"],[2,"Quirion Ranger"],[1,"Gatecreeper Vine"]],
+  pla:"Moment's Peace + Mnemonic Wall + Ghostly Flicker: Macabre exilia el Moment's Peace (flashback) i els objectius del Wall. Hunter contra un deck lent. Fiend treu Flicker o Mystical Teachings."},
+ {name:"Azorius Familiars",meta:1.05,d2:1.83,conv:23.1,wr:null,val:"Sense dades",prio:24,conf:"Baixa",alias:[],
+  ins:[[2,"Faerie Macabre"],[1,"Mesmeric Fiend (4a)"]],outs:[[1,"Gatecreeper Vine"],[1,"Wall of Roots"],[1,"Quirion Ranger"]],
+  pla:"Bucle de flicker (Archaeomancer, Ephemerate, Snap): Macabre el trenca. Fiend contra Negate i Counterspell. Mulldrifter vola: Hunter NO."},
+ {name:"Jeskai Ephemerate",meta:1.05,d2:1.22,conv:15.4,wr:54,val:"Parell",prio:27,conf:"Baixa",alias:[],
+  ins:[[2,"Faerie Macabre"],[1,"Mesmeric Fiend (4a)"]],outs:[[1,"Gatecreeper Vine"],[1,"Wall of Roots"],[1,"Quirion Ranger"]],
+  pla:"Macabre trenca el bucle d'Ephemerate; Fiend contra Counterspell (~3,9 counters al main). Hunter NO: Mulldrifter i Skyfisher volen."},
+ {name:"Gruul Monsters",meta:1.05,d2:0.61,conv:7.7,wr:null,val:"Sense dades",prio:24,conf:"Baixa",alias:[],
+  ins:[[1,"Undergrowth Leopard"],[1,"Mesmeric Fiend (4a)"]],outs:[[1,"Gatecreeper Vine"],[1,"Quirion Ranger"]],
+  pla:"Rampa amb auras (Utopia Sprawl, Wild Growth): Vandal i Leopard les destrueixen. Al side porten ~3 de hate de cementiri. Ells també juguen Avenging Hunter."},
+ {name:"Robots Aggro",meta:0.96,d2:1.22,conv:16.7,wr:null,val:"Sense dades",prio:26,conf:"Baixa",alias:["Mono White Convoke","Boros Bully"],
+  ins:[[2,"Vitu-Ghazi Inspector"],[1,"Undergrowth Leopard"],[1,"Mesmeric Fiend (4a)"]],outs:[[1,"Gatecreeper Vine"],[2,"Wall of Roots"],[1,"Quirion Ranger"]],
+  pla:"Aggro blanc d'artefactes. Al side porten ~3,9 de hate de cementiri: Leopard + 4 Vandal; Inspector frena l'atac."},
+ {name:"Mono Black Sacrifice",meta:0.88,d2:0.61,conv:9.1,wr:null,val:"Sense dades",prio:28,conf:"Baixa",alias:[],
+  ins:[[2,"Faerie Macabre"],[2,"Vitu-Ghazi Inspector"]],outs:[[1,"Gatecreeper Vine"],[2,"Wall of Roots"],[1,"Quirion Ranger"]],
+  pla:"Recursió de criatures (Carrion Feeder, Nested Shambler, Unearth): Macabre la talla. Inspector bloqueja l'atac de terra. Marauder no: sacrificar és el seu pla."},
+ {name:"Gruul Ponza",meta:0.88,d2:0.61,conv:9.1,wr:null,val:"Sense dades",prio:28,conf:"Baixa",alias:[],
+  ins:[[1,"Swamp"],[1,"Mesmeric Fiend (4a)"]],outs:[[2,"Wall of Roots"]],
+  pla:"Destrucció de terres: el Swamp extra, Quirion Ranger i Gatecreeper Vine mantenen el mana. Vandal/Leopard poden destruir Utopia Sprawl i Wild Growth."},
+ {name:"Gardens",meta:0.88,d2:0.61,conv:9.1,wr:33,val:"Desfavorable",prio:20,conf:"Mitjana",alias:[],
+  ins:[[2,"Avenging Hunter"],[2,"Faerie Macabre"]],outs:[[2,"Wall of Roots"],[1,"Gatecreeper Vine"],[1,"Quirion Ranger"]],
+  pla:"Control negre amb ~4,5 de hate de cementiri al main (Nihil, Bog) i Crypt Rats/Defile. Hunter dona valor que sobreviu al removal; Macabre talla la recursió; Vandal per al Nihil."},
+ {name:"Food Pestilence",meta:0.8,d2:0.61,conv:10,wr:null,val:"Sense dades",prio:30,conf:"Baixa",alias:[],
+  ins:[[2,"Avenging Hunter"],[1,"Mesmeric Fiend (4a)"],[1,"Undergrowth Leopard"]],outs:[[2,"Wall of Roots"],[2,"Quirion Ranger"]],
+  pla:"Control amb Pestilence (~3 al main), Nihil Spellbomb (~2) i ~5 cartes de vida al side. Leopard/Vandal destrueixen Pestilence i Spellbomb; Hunter dona valor; Fiend treu el hate."},
+ {name:"Orzhov Blade",meta:0.72,d2:0.61,conv:11.1,wr:null,val:"Sense dades",prio:31,conf:"Baixa",alias:["Mardu Synth","Boros Synth","Mardu Affinity"],
+  ins:[[2,"Vitu-Ghazi Inspector"],[1,"Undergrowth Leopard"],[1,"Mesmeric Fiend (4a)"]],outs:[[1,"Gatecreeper Vine"],[2,"Wall of Roots"],[1,"Quirion Ranger"]],
+  pla:"El rival amb més hate: ~3,9 de hate de cementiri al main, ~2,8 al side i ~2,8 Duress al side. Glint Hawk i Skyfisher: Inspector. Mantén els 4 Vandal + Leopard."},
+ {name:"Dimir Affinity",meta:0.72,d2:0,conv:0,wr:null,val:"Sense dades",prio:31,conf:"Baixa",alias:[],
+  ins:[[2,"Scattershot Archer"],[1,"Undergrowth Leopard"],[1,"Mesmeric Fiend (4a)"]],outs:[[1,"Gatecreeper Vine"],[2,"Wall of Roots"],[1,"Quirion Ranger"]],
+  pla:"Moon-Circuit Hacker i Baleful Strix: Archer. Cryogen Relic i hate d'artefacte: Leopard + Vandal."},
+ {name:"Boros Tribe",meta:0.56,d2:0.61,conv:14.3,wr:null,val:"Sense dades",prio:33,conf:"Baixa",alias:["Azorius Tribe"],
+  ins:[[3,"Accursed Marauder"],[1,"Mesmeric Fiend (4a)"]],outs:[[1,"Gatecreeper Vine"],[2,"Wall of Roots"],[1,"Quirion Ranger"]],
+  pla:"Combo d'una sola criatura (Tireless Tribe + Inside Out): l'edicte la mata. Fiend treu Inside Out."},
+ {name:"Blue Turbofog",meta:0.48,d2:0,conv:0,wr:null,val:"Sense dades",prio:34,conf:"Baixa",alias:["Gates Soup","Black Turbofog","Poison Storm"],
+  ins:[[1,"Flaring Pain"],[1,"Mesmeric Fiend (4a)"],[2,"Avenging Hunter"]],outs:[[1,"Gatecreeper Vine"],[2,"Wall of Roots"],[1,"Quirion Ranger"]],
+  pla:"Flaring Pain contra prevenció; Fiend treu Weather the Storm o un counter (~3,7). Hunter: ataquen poc, així que la iniciativa és teva."}
+];
+/* Cartes i còpies de Spy Combo segons la "Matriu de side" */
+const POOL = {
+ side:{"Accursed Marauder":3,"Avenging Hunter":2,"Faerie Macabre":2,"Vitu-Ghazi Inspector":2,"Scattershot Archer":2,"Mesmeric Fiend (4a)":1,"Undergrowth Leopard":1,"Flaring Pain":1,"Swamp":1},
+ main:{"Mesmeric Fiend":3,"Masked Vandal":4,"Gatecreeper Vine":3,"Quirion Ranger":3,"Wall of Roots":3,"Nyxborn Hydra":2}
+};
+// Versió de les dades de l'Excel. Quan canvia, els plans de Spy Combo del mòbil s'actualitzen sols.
+const SEED_VER=5;
+const SEED_RENAMES={"UB Faeries":"Dimir Faeries","GW Bogles":"Bogles","Golgari Gardens":"Gardens","Turbo Fog":"Blue Turbofog"};
+const SEED_OLD=["Red Storm","Boros Metalcraft"]; // eren a l'Excel v4 i ja no surten al v5
+const DECKS0=[{id:"spy",name:"Spy Combo"},{id:"storm",name:"Cycle Storm"}];
+const VALS=["Favorable","Parell","Desfavorable","Sense dades"];
+const CONFS=["Alta","Mitjana","Baixa"];
+const PHASES={swiss:"Suís",top8:"Top 8",top4:"Top 4",final:"Final"};
+const START_LIFE=20, MERGE_MS=2500;
+const APP_VERSION=15; // ha de coincidir amb el número de sw.js
+
+/* ============ Utilitats ============ */
+const $=s=>document.querySelector(s);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const h=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const fmtDate=s=>{if(!s)return"";const [y,m,d]=s.split("-");return `${d}/${m}/${y}`};
+const fmtStamp=ts=>{if(!ts)return"";const d=new Date(ts);return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const fmtClock=sec=>{sec=Math.max(0,Math.floor(sec));return `${Math.floor(sec/60)}:${pad(sec%60)}`};
+const sgn=n=>n>0?"+"+n:"−"+Math.abs(n);
+const num=v=>{if(v===""||v==null)return null;const n=Number(String(v).replace(",","."));return isFinite(n)?n:null};
+const pl=(n,a,b)=>`${n} ${n===1?a:b}`;
+
+/* ============ Emmagatzematge ============ */
+const KEY="spywalls.v1";
+let storageOK=true;
+function seedPlans(){return PLANS0.map(p=>Object.assign(clone(p),{id:uid(),deck:"spy"}))}
+// Un deck nou comença amb la llista d'arquetips del meta, però amb els plans de side buits.
+function stubPlans(deck,deckName){
+  const names=PLANS0.map(p=>({name:p.name==="Spy Combo (mirall)"?"Spy Combo":p.name,meta:p.meta}));
+  names.push({name:deckName+" (mirall)",meta:null});
+  return names.map(x=>({id:uid(),deck,name:x.name,meta:x.meta,wr:null,val:"Sense dades",prio:null,conf:"Baixa",ins:[],outs:[],pla:""}));
+}
+function newLife(){return {me:START_LIFE,opp:START_LIFE,log:[],start:Date.now(),t0:null}}
+function fresh(){return {v:2,seed:SEED_VER,decks:clone(DECKS0),deck:null,plans:seedPlans().concat(stubPlans("storm","Cycle Storm")),tournaments:[],loose:[],active:null,life:newLife(),
+  settings:{rotate:false,wake:false},ui:{tab:"life",t:null,r:null,side:null,stScope:"all"},backup:{ts:null,sig:null},
+  casual:false,casualLife:newLife()}}
+// Posa els plans de Spy Combo al dia amb l'Excel nou, sense tocar tornejos ni plans creats a mà.
+function upgradeSeed(d){
+  const spy=d.plans.filter(p=>p.deck==="spy");
+  const find=n=>spy.find(p=>p.name.toLowerCase()===n.toLowerCase());
+  const rounds=[];for(const t of d.tournaments)if(t.deck==="spy")for(const r of t.rounds)rounds.push(r);
+  for(const s of PLANS0){
+    let p=find(s.name);
+    if(!p){
+      const old=Object.keys(SEED_RENAMES).find(o=>SEED_RENAMES[o]===s.name);
+      p=old&&find(old);
+      if(p)for(const r of rounds)if(r.arch===p.name)r.arch=s.name; // manté les rondes enllaçades
+    }
+    if(p)Object.assign(p,clone(s));
+    else{
+      d.plans.push(Object.assign(clone(s),{id:uid(),deck:"spy"}));
+      for(const r of rounds)if(r.arch==="Altres"&&(r.archOther||"").toLowerCase()===s.name.toLowerCase()){r.arch=s.name;r.archOther=""}
+    }
+  }
+  for(const p of spy)if(SEED_OLD.includes(p.name)){p.meta=null;p.prio=null}
+  d.seed=SEED_VER;
+}
+function normalize(d){
+  const seedOld=d.seed!==SEED_VER;
+  const f=fresh(),old=!Array.isArray(d.decks); // dades de la versió d'un sol deck
+  for(const k in f) if(d[k]===undefined||(d[k]===null&&k!=="active"&&k!=="deck")) d[k]=f[k];
+  d.settings=Object.assign(f.settings,d.settings);
+  d.ui=Object.assign(f.ui,d.ui);
+  for(const p of d.plans){p.id=p.id||uid();p.deck=p.deck||"spy";p.ins=p.ins||[];p.outs=p.outs||[]}
+  if(old&&!d.plans.some(p=>p.deck==="storm"))d.plans=d.plans.concat(stubPlans("storm","Cycle Storm"));
+  for(const t of d.tournaments){t.deck=t.deck||"spy";t.rounds=Array.isArray(t.rounds)?t.rounds:[];
+    for(const r of t.rounds){r.games=Array.isArray(r.games)?r.games:[];r.phase=PHASES[r.phase]?r.phase:"swiss"}}
+  for(const g of d.loose)g.deck=g.deck||"spy";
+  if(seedOld)upgradeSeed(d);
+  if(d.deck&&!d.decks.some(x=>x.id===d.deck))d.deck=null;
+  if(old&&!d.deck&&(d.tournaments.length||d.loose.length))d.deck="spy";
+  if(d.life.t0===undefined)d.life.t0=null;
+  d.v=2;
+  return d;
+}
+function load(){
+  let raw=null;
+  try{raw=localStorage.getItem(KEY)}catch(e){storageOK=false;return null}
+  if(!raw)return null;
+  try{return normalize(JSON.parse(raw))}
+  catch(e){
+    // No sobreescrivim mai dades il·legibles: en guardem una còpia apart.
+    try{localStorage.setItem(KEY+".corrupte."+Date.now(),raw)}catch(_){}
+    return null;
+  }
+}
+/* ============ Núvol (Supabase) ============ */
+// Adreça i clau pública del projecte de Supabase (Settings → API). La clau "publishable"/"anon" és pública:
+// la seguretat la fan les regles de la base de dades (cada usuari només veu les seves dades).
+const SB_URL="";
+const SB_KEY="";
+const KEY_AUTH="pauper.auth", KEY_SYNC="pauper.sync", KEY_PRESYNC=KEY+".abans-nuvol";
+// Què es comparteix entre dispositius. La resta (vides de la partida en curs, deck triat, pantalla) és de cada mòbil.
+const SYNC_FIELDS=["v","seed","decks","plans","tournaments","loose","active"];
+const PUSH_DELAY=2000, POLL_MS=120000;
+const jsonGet=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
+const jsonSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let AUTH=jsonGet(KEY_AUTH);                                            // {email,uid,access,refresh,exp}
+let SY=Object.assign({rev:0,sig:null,ts:null,uid:null},jsonGet(KEY_SYNC)); // última versió del núvol que coneix aquest mòbil
+let CS={st:"off",msg:""};  // estat: off · ok · pend · busy · offline · err · conflict
+let pushT=null,syncing=null,again=false,conflictRemote=null;
+const cloudReady=()=>!!(SB_URL&&SB_KEY);
+const saveSY=()=>jsonSet(KEY_SYNC,SY);
+
+function stable(v){
+  if(Array.isArray(v))return "["+v.map(stable).join(",")+"]";
+  if(v&&typeof v==="object")return "{"+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+":"+stable(v[k])).join(",")+"}";
+  return JSON.stringify(v===undefined?null:v);
+}
+function hashStr(s){let x=5381;for(let i=0;i<s.length;i++)x=(x*33+s.charCodeAt(i))|0;return x+"."+s.length}
+function syncData(){const o={};for(const k of SYNC_FIELDS)o[k]=S[k]===undefined?null:S[k];return o}
+const sigOf=d=>{const o={};for(const k of SYNC_FIELDS)o[k]=d[k]===undefined?null:d[k];return hashStr(stable(o))};
+const isDirty=()=>sigOf(S)!==SY.sig;
+const hasData=d=>!!((d.tournaments||[]).length||(d.loose||[]).length);
+function summ(d){
+  const ts=d.tournaments||[],nr=ts.reduce((s,t)=>s+(t.rounds||[]).length,0);
+  const ng=ts.reduce((s,t)=>s+(t.rounds||[]).reduce((a,r)=>a+(r.games||[]).length,0),0)+(d.loose||[]).length;
+  return `${pl(ts.length,"torneig","tornejos")} · ${pl(nr,"ronda","rondes")} · ${pl(ng,"partida","partides")}`;
+}
+const device=()=>/iPhone|iPad|Android|Mobi/i.test(navigator.userAgent)?"mòbil":"ordinador";
+
+/* --- connexió amb Supabase (sense llibreries: així l'app funciona igual sense connexió) --- */
+function sbErr(r,j){
+  const m=j&&(j.msg||j.error_description||j.message||j.error)||("Error "+r.status);
+  return Object.assign(new Error(m),{status:r.status,code:j&&(j.error_code||j.code)});
+}
+async function sbAuth(path,body){
+  const r=await fetch(SB_URL+"/auth/v1/"+path,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw sbErr(r,j);
+  return j;
+}
+function setAuth(j){
+  AUTH={email:(j.user&&j.user.email)||(AUTH&&AUTH.email),uid:(j.user&&j.user.id)||(AUTH&&AUTH.uid),
+    access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};
+  jsonSet(KEY_AUTH,AUTH);
+}
+let refreshing=null;
+async function token(force){
+  if(!AUTH)throw Object.assign(new Error("No has entrat"),{status:401,auth:true});
+  if(!force&&Date.now()<AUTH.exp-60000)return AUTH.access;
+  if(!refreshing)refreshing=sbAuth("token?grant_type=refresh_token",{refresh_token:AUTH.refresh})
+    .then(setAuth)
+    .catch(e=>{if(e.status===400||e.status===401){forgetAuth();e.auth=true}throw e})
+    .finally(()=>{refreshing=null});
+  await refreshing;return AUTH.access;
+}
+async function sbRest(method,path,body,retried){
+  const r=await fetch(SB_URL+"/rest/v1/"+path,{method,cache:"no-store",
+    headers:{apikey:SB_KEY,Authorization:"Bearer "+await token(retried),"Content-Type":"application/json"},
+    body:body===undefined?undefined:JSON.stringify(body)});
+  if(r.status===401&&!retried)return sbRest(method,path,body,true);
+  const j=await r.json().catch(()=>null);
+  if(!r.ok)throw sbErr(r,j);
+  return j;
+}
+async function cloudGet(){
+  const rows=await sbRest("GET",`app_state?select=data,rev,updated_at,device&user_id=eq.${encodeURIComponent(AUTH.uid)}`);
+  return rows&&rows[0]||null;
+}
+async function cloudPush(base){
+  const data=syncData(),sig=sigOf(data);
+  const rev=await sbRest("POST","rpc/push_state",{p_data:data,p_base:base,p_device:device()});
+  SY.rev=Number(rev);SY.sig=sig;SY.ts=Date.now();saveSY();
+}
+function forgetAuth(){AUTH=null;jsonSet(KEY_AUTH,null);setCS("off")}
+
+/* --- sincronització --- */
+function setCS(st,msg){
+  CS={st,msg:msg||""};
+  const b=$("#cloudbtn");if(b){b.className=st;b.hidden=!cloudReady()}
+  banner();
+  if(SH&&SH.kind==="cloud")$("#pane").innerHTML=cloudH();
+  const l=$("#cloud-line");if(l)l.outerHTML=cloudLineH();
+}
+function schedulePush(){
+  if(!cloudReady()||!AUTH||!isDirty())return; // p. ex. tocar les vides no cal pujar-ho
+  clearTimeout(pushT);
+  setTimeout(()=>{if(isDirty()&&CS.st!=="busy"&&CS.st!=="conflict")setCS(navigator.onLine?"pend":"offline")},0);
+  pushT=setTimeout(()=>sync(),PUSH_DELAY);
+}
+function applyRemote(r){
+  const d=clone(r.data);
+  for(const k in S)if(!SYNC_FIELDS.includes(k))d[k]=S[k]; // el que és només d'aquest mòbil es queda
+  S=normalize(d);
+  if(S.ui.t&&!T(S.ui.t)){S.ui.t=null;S.ui.r=null}
+  if(S.ui.side&&!S.plans.some(p=>p.id===S.ui.side))S.ui.side=null;
+  SY.rev=r.rev;SY.sig=sigOf(r.data);SY.ts=Date.now();saveSY();
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  render();
+  if(!S.deck&&!S.casual)showDecks();
+}
+// Puja i baixa el que calgui. Mai sobreescriu dades sense saber-ho: si els dos costats han canviat, pregunta.
+function sync(){
+  if(!cloudReady()||!AUTH)return Promise.resolve();
+  if(syncing){again=true;return syncing}
+  clearTimeout(pushT);
+  syncing=(async()=>{
+    if(SY.uid!==AUTH.uid){SY={rev:0,sig:null,ts:null,uid:AUTH.uid};saveSY()} // un altre compte: comencem de zero
+    if(!navigator.onLine){setCS("offline");return}
+    setCS("busy");
+    try{
+      const remote=await cloudGet();
+      if(!remote){await cloudPush(0)}
+      else if(Number(remote.rev)===SY.rev){if(isDirty())await cloudPush(SY.rev)}
+      else{
+        remote.rev=Number(remote.rev);
+        if(sigOf(remote.data)===sigOf(S)){SY.rev=remote.rev;SY.sig=sigOf(S);SY.ts=Date.now();saveSY()}
+        else if(SH){setCS("pend");return} // hi ha un formulari obert: ho aplicarem en tancar-lo
+        else if(!isDirty()||(SY.sig===null&&!hasData(S))){
+          if(isDirty())jsonSet(KEY_PRESYNC,S); // per si de cas
+          applyRemote(remote);
+        }
+        else{conflictRemote=remote;setCS("conflict");openConflict();return}
+      }
+      setCS(isDirty()?"pend":"ok");
+    }catch(e){
+      if(e.auth){setCS("off","La sessió ha caducat. Torna a entrar.");return}
+      if(/conflict/i.test(e.message)){again=true;setCS("pend");return}
+      setCS(e instanceof TypeError||!navigator.onLine?"offline":"err",e.message); // TypeError = no s'ha pogut connectar
+    }
+  })().finally(()=>{syncing=null;if(again){again=false;setTimeout(()=>sync(),500)}});
+  return syncing;
+}
+
+/* --- pantalles --- */
+function cloudStatusTxt(){
+  if(!cloudReady())return "L'app encara no té configurada la base de dades del núvol.";
+  if(!AUTH)return CS.msg||"No has entrat: les dades només són en aquest dispositiu.";
+  const last=SY.ts?` · última sincronització ${fmtStamp(SY.ts)}`:"";
+  return {ok:"Tot desat al núvol ✓"+last,pend:"Hi ha canvis pendents de pujar…",busy:"Sincronitzant…",
+    offline:"Sense connexió. Els canvis es guarden aquí i es pujaran quan tornis a tenir connexió.",
+    err:"No s'ha pogut sincronitzar: "+CS.msg,conflict:"Cal que triïs quines dades vols mantenir.",off:CS.msg||""}[CS.st]||"";
+}
+const cloudColor=()=>({ok:"var(--gr)",err:"var(--rd)",conflict:"var(--rd)"}[CS.st]||(AUTH?"var(--am)":"var(--mu)"));
+function cloudLineH(){
+  return `<div id="cloud-line" style="margin:0 0 12px"><p class="sm" style="color:${cloudColor()};margin:0 0 8px">☁ ${h(cloudStatusTxt())}</p>
+   ${cloudReady()?`<button class="btn slim" data-act="cloud">${AUTH?"Núvol · "+h(AUTH.email):"Connectar al núvol"}</button>`:""}</div>`;
+}
+function cloudH(){
+  if(!cloudReady())return `<h3>Núvol</h3><p>${h(cloudStatusTxt())}</p><button class="btn" data-act="close">Tancar</button>`;
+  if(!AUTH)return `<h3>Connectar al núvol</h3>
+   <p class="mu sm" style="margin-top:0">Amb un compte, les dades es guarden al núvol i les tens a qualsevol dispositiu. Fes servir el mateix correu i contrasenya a tot arreu.</p>
+   ${CS.msg?`<p class="sm" style="color:var(--am)">${h(CS.msg)}</p>`:""}
+   <label class="l" for="f-ce">Correu</label><input class="f" id="f-ce" type="email" autocomplete="username" inputmode="email" value="${h(SH&&SH.email||"")}">
+   <label class="l" for="f-cp">Contrasenya</label><input class="f" id="f-cp" type="password" autocomplete="current-password" minlength="6">
+   <div class="stack" style="margin-top:18px"><button class="btn pri" data-act="clin">Entrar</button>
+   <button class="btn" data-act="clup">Crear compte nou</button><button class="btn ghost" data-act="close">Ara no</button></div>`;
+  return `<h3>Núvol</h3><p class="mu sm" style="margin-top:0">Connectat com <b>${h(AUTH.email)}</b></p>
+   <p class="sm" style="color:${cloudColor()}">${h(cloudStatusTxt())}</p>
+   ${SY.rev?`<p class="mu sm">Versió al núvol: ${SY.rev}</p>`:""}
+   <div class="stack" style="margin-top:14px">${CS.st==="conflict"?'<button class="btn pri" data-act="clconf">Resoldre el conflicte</button>':'<button class="btn pri" data-act="clsync">Sincronitzar ara</button>'}
+   <button class="btn" data-act="close">Tancar</button><button class="btn ghost dng" data-act="clout">Tancar la sessió</button></div>`;
+}
+function openConflict(){
+  const r=conflictRemote;if(!r)return;
+  openSheet(`<h3>Dades diferents</h3>
+   <p class="sm" style="margin-top:0">Aquest dispositiu i el núvol tenen canvis diferents. Tria quines vols mantenir; les altres es guarden com a còpia en aquest dispositiu.</p>
+   <div class="card"><h4 class="mu">Al núvol</h4><p class="sm" style="margin:0">${summ(r.data)}</p><p class="mu sm" style="margin:4px 0 0">Desat ${fmtStamp(Date.parse(r.updated_at))}${r.device?" des d'un "+h(r.device):""}</p></div>
+   <div class="card"><h4 class="mu">En aquest dispositiu</h4><p class="sm" style="margin:0">${summ(S)}</p></div>
+   <div class="stack" style="margin-top:16px"><button class="btn pri" data-act="clusecloud">Fer servir les del núvol</button>
+   <button class="btn" data-act="cluselocal">Pujar les d'aquest dispositiu</button></div>`,{kind:"conflict"});
+}
+const CLOUD_ACTIONS={
+  cloud(){openSheet(cloudH(),{kind:"cloud"})},
+  async clin(d,el){
+    const email=$("#f-ce").value.trim(),password=$("#f-cp").value;
+    if(!email||!password){toast("Posa el correu i la contrasenya");return}
+    el.disabled=true;
+    try{setAuth(await sbAuth("token?grant_type=password",{email,password}));CS.msg="";closeSheet();toast("Connectat ✓");await sync()}
+    catch(e){el.disabled=false;
+      const m=/confirm/i.test(e.message)?"Encara no has confirmat el correu. Mira la safata d'entrada (i el correu brossa).":
+        /invalid/i.test(e.message)?"Correu o contrasenya incorrectes.":!navigator.onLine?"No tens connexió.":e.message;
+      SH.email=email;CS.msg=m;$("#pane").innerHTML=cloudH()}
+  },
+  async clup(d,el){
+    const email=$("#f-ce").value.trim(),password=$("#f-cp").value;
+    if(!email||password.length<6){toast("Correu i contrasenya (mínim 6 caràcters)");return}
+    el.disabled=true;SH.email=email;
+    try{
+      const j=await sbAuth("signup",{email,password});
+      if(j.access_token){setAuth(j);CS.msg="";closeSheet();toast("Compte creat ✓");await sync()}
+      else{CS.msg="Compte creat. T'hem enviat un correu: obre l'enllaç per confirmar-lo i després torna aquí i prem Entrar.";$("#pane").innerHTML=cloudH()}
+    }catch(e){el.disabled=false;CS.msg=/registered|exists/i.test(e.message)?"Aquest correu ja té compte: prem Entrar.":e.message;$("#pane").innerHTML=cloudH()}
+  },
+  clsync(){sync()},
+  clconf(){openConflict()},
+  clout(){
+    if(!confirm("Tancar la sessió del núvol en aquest dispositiu? Les dades que hi ha aquí no s'esborren, però deixaran de sincronitzar-se."))return;
+    const a=AUTH;forgetAuth();SY={rev:0,sig:null,ts:null,uid:null};saveSY();closeSheet();toast("Sessió tancada");
+    fetch(SB_URL+"/auth/v1/logout",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+a.access}}).catch(()=>{});
+  },
+  clusecloud(){
+    const r=conflictRemote;if(!r)return;
+    if(!confirm("Substituir les dades d'aquest dispositiu per les del núvol? Les d'aquí es guarden com a còpia."))return;
+    jsonSet(KEY_PRESYNC,S);conflictRemote=null;closeSheet();applyRemote(r);setCS("ok");toast("Dades del núvol carregades");
+  },
+  async cluselocal(){
+    const r=conflictRemote;if(!r)return;
+    if(!confirm("Pujar les dades d'aquest dispositiu i substituir les del núvol? Les del núvol es guarden com a còpia aquí."))return;
+    jsonSet(KEY_PRESYNC+".nuvol",r.data);conflictRemote=null;closeSheet();
+    setCS("busy");
+    try{await cloudPush(r.rev);setCS("ok");toast("Dades pujades ✓")}catch(e){setCS("err",e.message);again=true}
+  }
+};
+
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S));storageOK=true}
+  catch(e){storageOK=false;toast("⚠ No s'ha pogut guardar!")}
+  banner();
+  schedulePush();
+}
+let S=load()||fresh();
+save();
+// Demana al navegador que no esborri aquestes dades si li falta espai.
+try{navigator.storage.persisted().then(p=>{if(!p)return navigator.storage.persist()}).then(()=>storeInfo()).catch(()=>{})}catch(e){}
+
+/* ============ Model ============ */
+const T=id=>S.tournaments.find(t=>t.id===id);
+const R=(t,id)=>t?t.rounds.find(r=>r.id===id):null;
+const DT=()=>S.tournaments.filter(t=>t.deck===S.deck); // tornejos del deck actual
+const DP=()=>S.plans.filter(p=>p.deck===S.deck);       // plans del deck actual
+const DL=()=>S.loose.filter(g=>g.deck===S.deck);       // partides soltes del deck actual
+const deckName=id=>{const d=S.decks.find(x=>x.id===id);return d?d.name:""};
+const planByName=n=>{if(!n)return null;const q=String(n).trim().toLowerCase(),ps=DP();
+  return ps.find(p=>p.name.toLowerCase()===q)||ps.find(p=>(p.alias||[]).some(a=>a.toLowerCase()===q))||null}; // també troba «Rakdos Madness» → Mono Red Madness
+const plansSorted=()=>DP().sort((a,b)=>((b.meta==null?-1:b.meta)-(a.meta==null?-1:a.meta))||a.name.localeCompare(b.name));
+const archName=r=>r.arch==="Altres"?(r.archOther||"Altres"):(r.arch||"Sense arquetip");
+const planFor=r=>planByName(r.arch==="Altres"?r.archOther:r.arch);
+const rl=r=>r.phase&&r.phase!=="swiss"?PHASES[r.phase]:"R"+r.n;          // etiqueta curta
+const rlLong=r=>r.phase&&r.phase!=="swiss"?PHASES[r.phase]:"Ronda "+r.n; // etiqueta llarga
+function score(r){let w=0,l=0,d=0;for(const g of r.games){if(g.res==="W")w++;else if(g.res==="L")l++;else if(g.res==="D")d++}return{w,l,d}}
+const roundDone=r=>{const s=score(r);return s.w>=2||s.l>=2||r.games.length>=3};
+function roundRes(r){
+  const s=score(r);
+  if(!r.games.length) return {txt:"0-0",cls:"none",lbl:"Sense partides"};
+  const txt=s.d?`${s.w}-${s.l}-${s.d}`:`${s.w}-${s.l}`;
+  if(!roundDone(r)) return {txt,cls:"none",lbl:"En joc"};
+  return s.w>s.l?{txt,cls:"good",lbl:"Victòria"}:s.w<s.l?{txt,cls:"bad",lbl:"Derrota"}:{txt,cls:"mid",lbl:"Empat"};
+}
+function tRecord(t){let w=0,l=0,d=0;for(const r of t.rounds){if(!r.games.length||!roundDone(r))continue;const s=score(r);if(s.w>s.l)w++;else if(s.w<s.l)l++;else d++}return `${w}-${l}${d?"-"+d:""}`}
+const tStatus=t=>t.drop?"Drop":t.closed?"Tancat":"En curs";
+function activeCtx(){if(!S.active||S.casual)return null;const t=T(S.active.t),r=R(t,S.active.r);return t&&r&&t.deck===S.deck?{t,r}:null}
+const valCls=v=>({Favorable:"good",Parell:"mid",Desfavorable:"bad"}[v]||"none");
+const confCls=v=>({Alta:"good",Mitjana:"mid",Baixa:"bad"}[v]||"none");
+const resLbl={W:"Guanyada",L:"Perduda",D:"Empat"};
+const resCls={W:"good",L:"bad",D:"mid"};
+
+/* ============ Navegació (botó enrere del mòbil) ============ */
+let armed=false;
+function arm(){if(!armed){try{history.pushState({spy:1},"");armed=true}catch(e){}}}
+function up(){
+  if(!$("#deck").classList.contains("hidden")){if(!S.deck&&!S.casual)return false;hideDecks();return true}
+  if(!$("#sheet").classList.contains("hidden")){closeSheet();return true}
+  const u=S.ui;
+  if(u.tab==="tour"&&u.r){u.r=null;save();render();return true}
+  if(u.tab==="tour"&&u.t){u.t=null;save();render();return true}
+  if(u.tab==="side"&&u.side){u.side=null;save();render();return true}
+  if(u.tab!=="life"){u.tab="life";save();render();return true}
+  return false;
+}
+window.addEventListener("popstate",()=>{armed=false;if(up())arm()});
+
+/* ============ UI genèrica ============ */
+let SH=null; // estat del full inferior obert
+function openSheet(html,state){SH=Object.assign({vals:{}},state||{});$("#pane").innerHTML=html;$("#sheet").classList.remove("hidden");$("#pane").scrollTop=0;arm();if(SH.mount)SH.mount()}
+function closeSheet(){$("#sheet").classList.add("hidden");$("#pane").innerHTML="";SH=null;if(AUTH&&cloudReady()&&CS.st==="pend")setTimeout(()=>sync(),300)}
+$("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
+let toastT;
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2400)}
+function banner(){$("#banner").innerHTML=!storageOK?'<div class="banner">⚠ Aquest navegador no deixa guardar dades (mode privat?). El que facis es perdrà en tancar.</div>'
+  :cloudReady()&&!AUTH?'<button class="banner info" data-act="cloud">☁ Les dades només són en aquest dispositiu. Toca per connectar-te al núvol ›</button>'
+  :CS.st==="conflict"?'<button class="banner" data-act="clconf">⚠ Dades diferents aquí i al núvol. Toca per triar ›</button>':""}
+// req=1: sempre n'hi ha d'haver un de triat
+const segH=(name,opts,val,req)=>`<div class="seg">${opts.map(([v,l,c])=>`<button type="button" data-act="seg" data-name="${name}" data-val="${v}" ${req?'data-req="1"':""} class="${c||""} ${val===v?"on":""}">${l}</button>`).join("")}</div>`;
+const stepH=(name,val)=>`<div class="step"><button type="button" data-act="step" data-name="${name}" data-d="-1">−</button><span id="st-${name}">${val}</span><button type="button" data-act="step" data-name="${name}" data-d="1">+</button></div>`;
+const archOptions=sel=>plansSorted().map(p=>`<option ${p.name===sel?"selected":""}>${h(p.name)}</option>`).join("")+`<option ${sel==="Altres"?"selected":""}>Altres</option>`;
+
+/* ============ Selector de deck ============ */
+function deckPickH(){
+  return `<div class="brand">Pauper</div><h2>Amb quin deck vols jugar?</h2>
+   ${S.decks.map(d=>`<button class="li" data-act="deckset" data-id="${d.id}"><div class="grow"><div class="t">${h(d.name)}</div></div><span class="chev">›</span></button>`).join("")}
+   <button class="li" data-act="deckset" data-id="casual"><div class="grow"><div class="t">Casual</div></div><span class="chev">›</span></button>
+   <div class="stack" style="margin-top:14px"><button class="btn slim ghost" data-act="decknew">＋ Afegir un altre deck</button>
+   ${S.deck||S.casual?'<button class="btn slim ghost" data-act="deckclose">Tornar</button>':""}</div>`;
+}
+function showDecks(){$("#deck").innerHTML=deckPickH();$("#deck").classList.remove("hidden");if(S.deck||S.casual)arm()}
+function hideDecks(){$("#deck").classList.add("hidden")}
+
+/* ============ Render ============ */
+function render(){
+  const tab=S.casual?"life":S.ui.tab; // en mode Casual només hi ha el comptador
+  $("nav").hidden=!!S.casual;
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+  $("#deckbtn").innerHTML=`${h(S.casual?"Casual":deckName(S.deck)||"Tria deck")}<span>▾</span>`;
+  const c=activeCtx();
+  $("#ctx").textContent=c?`${rl(c.r)} · ${c.r.opp||"Rival"} · ${archName(c.r)} · ${roundRes(c.r).txt}`:"";
+  const v=$("#view");
+  v.className=tab==="life"?"full":"";
+  if(tab==="life")v.innerHTML=lifeH();
+  else if(tab==="tour")v.innerHTML=tourH();
+  else if(tab==="stats")v.innerHTML=statsH();
+  else v.innerHTML=sideH();
+  if(tab==="side"&&!S.ui.side)bindSearch();
+  if(tab!=="life")v.scrollTop=0;
+  banner();
+  storeInfo();
+}
+function storeInfo(){
+  const el=$("#store-info");if(!el)return;
+  try{navigator.storage.persisted().then(p=>{el.textContent=`Les dades es guarden en aquest mòbil${p?" (emmagatzematge persistent ✓)":""}.`}).catch(()=>{})}catch(e){}
+}
+
+/* ---------- Comptador de vides ---------- */
+// En mode Casual les vides van a part i no es guarda cap partida.
+const LIFE=()=>S.casual?S.casualLife:S.life;
+const timerLbl=()=>{const t0=LIFE().t0;return t0?`■ Fi · ${fmtClock((Date.now()-t0)/1000)}`:"▶ Inici partida"};
+function lifeH(){
+  const L=LIFE(),c=activeCtx();
+  const half=(w,label)=>`<section class="half ${w}">
+    <div class="hl">${h(label)}</div>
+    <div class="num ${L[w]<=0?"dead":""}" id="n-${w}">${L[w]}</div>
+    <div class="delta" id="d-${w}"></div>
+    <div class="btns">
+      <button data-act="life" data-w="${w}" data-d="-5">−5</button>
+      <button class="big" data-act="life" data-w="${w}" data-d="-1">−1</button>
+      <button class="big" data-act="life" data-w="${w}" data-d="1">+1</button>
+      <button data-act="life" data-w="${w}" data-d="5">+5</button>
+    </div></section>`;
+  return `<div class="life ${S.settings.rotate?"rot":""}">
+    ${half("opp",c&&c.r.opp?c.r.opp:"Rival")}
+    <div class="lifebar">
+      <button data-act="undo" id="b-undo" ${L.log.length?"":"disabled"}>↶ Desfer</button>
+      <button data-act="hist" id="b-hist">Historial</button>
+      <button data-act="timer" id="b-timer" class="${L.t0?"run":"pri"}">${timerLbl()}</button>
+      <button data-act="lifemenu" aria-label="Més opcions">⋯</button>
+    </div>
+    ${half("me","Jo")}
+  </div>`;
+}
+const deltaT={};
+function updLife(w){
+  const L=LIFE();
+  for(const k of ["me","opp"]){const n=$("#n-"+k);if(n){n.textContent=L[k];n.classList.toggle("dead",L[k]<=0)}}
+  const u=$("#b-undo");if(u)u.disabled=!L.log.length;
+  const tb=$("#b-timer");if(tb){tb.textContent=timerLbl();tb.className=L.t0?"run":"pri"}
+  if(w){
+    const last=L.log[L.log.length-1],el=$("#d-"+w);
+    if(el&&last&&last.w===w){el.textContent=sgn(last.d);el.className="delta show "+(last.d<0?"neg":"pos");
+      clearTimeout(deltaT[w]);deltaT[w]=setTimeout(()=>el.classList.remove("show"),MERGE_MS)}
+    else if(el)el.classList.remove("show");
+  }
+}
+setInterval(()=>{const tb=$("#b-timer");if(tb&&LIFE().t0)tb.textContent=timerLbl()},1000);
+function changeLife(w,d){
+  const L=LIFE(),now=Date.now(),last=L.log[L.log.length-1];
+  if(!L.t0)L.t0=now; // si t'oblides de prémer «Inici», el cronòmetre arrenca amb el primer canvi de vida
+  if(last&&last.w===w&&now-last.t<MERGE_MS){last.d+=d;last.t=now;if(last.d===0)L.log.pop()}
+  else L.log.push({w,d,t:now});
+  L[w]+=d;save();updLife(w);
+}
+function histH(){
+  const L=LIFE(),c=activeCtx(),oname=c&&c.r.opp?c.r.opp:"Rival";
+  let me=START_LIFE,opp=START_LIFE;
+  const cell=(val,d)=>`<span class="${d==null?"dim":""}">${d==null?"<i></i>":`<i class="${d<0?"neg":"pos"}">${sgn(d)}</i>`}${val}<i></i></span>`;
+  const rows=L.log.map(e=>{if(e.w==="me")me+=e.d;else opp+=e.d;
+    return `<div class="pr">${cell(me,e.w==="me"?e.d:null)}${cell(opp,e.w==="opp"?e.d:null)}</div>`}).join("");
+  return `<h3>Historial de vides</h3>
+   <div class="pad"><div class="pr ph"><span>Jo</span><span>${h(oname)}</span></div>
+   <div class="pr"><span><i></i>${START_LIFE}<i></i></span><span><i></i>${START_LIFE}<i></i></span></div>${rows}</div>
+   <div class="row" style="margin-top:16px"><button class="btn" data-act="undo" ${L.log.length?"":"disabled"}>↶ Desfer l'últim</button><button class="btn" data-act="close">Tancar</button></div>`;
+}
+const histMount=()=>{$("#pane").scrollTop=1e6}; // l'últim canvi és a baix, com en un bloc de paper
+
+/* ---------- Formulari de partida (des del comptador o des de la ronda) ---------- */
+function suggestStart(r){
+  if(!r||!r.games.length)return null;
+  const last=r.games[r.games.length-1];
+  return last.res==="L"?"play":last.res==="W"?"draw":null; // qui perd tria: normalment jugar
+}
+const durMin=sec=>sec==null?"":String(Math.round(sec/60));
+function gameFormH(g,opt){
+  let target="";
+  if(opt.mode==="life"){
+    const c=activeCtx(),can=c&&!roundDone(c.r);
+    target=`<label class="l">Guardar a</label><select class="f" id="f-target">
+      ${can?`<option value="round" selected>${rlLong(c.r)} vs ${h(c.r.opp||"Rival")} · Partida ${c.r.games.length+1}</option>`:""}
+      <option value="loose" ${can?"":"selected"}>Partida solta (fora de torneig)</option></select>
+      ${c&&!can?`<p class="mu sm">${rlLong(c.r)} ja està acabada (${roundRes(c.r).txt}). Crea una ronda nova a Torneig per guardar-hi la partida.</p>`:""}`;
+  }
+  return `<h3>${opt.title}</h3>${target}
+   <label class="l">Resultat</label>${segH("res",[["W","Guanyada","W"],["L","Perduda","L"],["D","Empat","D"]],g.res)}
+   <label class="l">Començo…</label>${segH("start",[["play","Jugant"],["draw","Robant"]],g.start)}
+   <div class="row"><div><label class="l">Mulligans meus</label>${stepH("mullMe",g.mullMe||0)}</div>
+   <div><label class="l">Mulligans rival</label>${stepH("mullOpp",g.mullOpp||0)}</div></div>
+   <div class="row"><div><label class="l">Vida final meva</label><input class="f" id="f-lm" type="number" inputmode="numeric" value="${g.lifeMe==null?"":g.lifeMe}"></div>
+   <div><label class="l">Vida final rival</label><input class="f" id="f-lo" type="number" inputmode="numeric" value="${g.lifeOpp==null?"":g.lifeOpp}"></div></div>
+   <label class="l">Durada (minuts)${opt.mode==="life"&&g.dur!=null?` · cronòmetre: ${fmtClock(g.dur)}`:""}</label><input class="f" id="f-dur" type="number" inputmode="decimal" value="${durMin(g.dur)}">
+   <label class="l">Nota</label><input class="f" id="f-note" maxlength="140" placeholder="p. ex. Relic al T1, combo T3" value="${h(g.note)}">
+   <div class="stack" style="margin-top:18px">
+     <button class="btn pri" data-act="gsave">${opt.mode==="life"?"Guardar i preparar la següent":"Guardar"}</button>
+     ${opt.mode==="life"?'<button class="btn" data-act="close">Continuar la partida</button><button class="btn ghost dng" data-act="lifereset">Descartar sense guardar</button>':""}
+     ${opt.mode==="edit"?'<button class="btn ghost dng" data-act="gdel">Esborrar partida</button>':""}
+     ${opt.mode==="life"?"":'<button class="btn ghost" data-act="close">Cancel·lar</button>'}</div>`;
+}
+function openGameForm(mode,round,game){
+  const L=S.life,tEnd=Date.now();
+  let g;
+  if(game) g=clone(game);
+  else if(mode==="life"){const c=activeCtx();
+    g={res:L.me<=0&&L.opp>0?"L":L.opp<=0&&L.me>0?"W":null,start:suggestStart(c&&c.r),mullMe:0,mullOpp:0,lifeMe:L.me,lifeOpp:L.opp,note:"",dur:L.t0?Math.round((tEnd-L.t0)/1000):null}}
+  else g={res:null,start:suggestStart(round),mullMe:0,mullOpp:0,lifeMe:null,lifeOpp:null,note:"",dur:null};
+  const title=mode==="life"?"Fi de partida":!round?"Partida solta":mode==="edit"?`Partida ${round.games.indexOf(game)+1}`:`Partida ${round.games.length+1}`;
+  openSheet(gameFormH(g,{mode,title}),{kind:"game",mode,round,game,tEnd,dur:g.dur==null?null:g.dur,
+    vals:{res:g.res,start:g.start,mullMe:g.mullMe||0,mullOpp:g.mullOpp||0}});
+}
+function readGame(){
+  const v=SH.vals,dv=$("#f-dur").value.trim();
+  // si no has tocat els minuts, es conserva la durada exacta del cronòmetre
+  const dur=dv===durMin(SH.dur)?SH.dur:(num(dv)==null?null:Math.round(num(dv)*60));
+  return {res:v.res,start:v.start||null,mullMe:v.mullMe,mullOpp:v.mullOpp,
+    lifeMe:num($("#f-lm").value),lifeOpp:num($("#f-lo").value),dur,note:$("#f-note").value.trim()};
+}
+
+/* ---------- Torneig ---------- */
+function tourH(){
+  const u=S.ui;
+  if(u.r){const t=T(u.t),r=R(t,u.r);if(r&&t.deck===S.deck)return roundH(t,r);u.r=null}
+  if(u.t){const t=T(u.t);if(t&&t.deck===S.deck)return tDetailH(t);u.t=null}
+  return tListH();
+}
+function tListH(){
+  const ts=DT().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.created-a.created),loose=DL();
+  return `<button class="btn pri" data-act="tnew">＋ Nou torneig</button><div style="height:14px"></div>
+   ${ts.length?ts.map(t=>`<button class="li" data-act="topen" data-id="${t.id}">
+     <div class="grow"><div class="t">${h(t.name)}</div><div class="s">${fmtDate(t.date)}${t.place?" · "+h(t.place):""} · ${pl(t.rounds.length,"ronda","rondes")} · ${tStatus(t)}</div></div>
+     <span class="b">${tRecord(t)}</span><span class="chev">›</span></button>`).join(""):`<p class="empty">Encara no hi ha cap torneig amb ${h(deckName(S.deck))}.</p>`}
+   ${loose.length?`<h4 class="mu" style="margin-top:22px">Partides soltes (${loose.length})</h4>
+     ${loose.reverse().map(g=>gameRowH(g,null)).join("")}`:""}
+   ${backupCardH()}`;
+}
+function gameRowH(g,i){
+  const bits=[g.start==="play"?"Jugant":g.start==="draw"?"Robant":null,`Mull ${g.mullMe||0}/${g.mullOpp||0}`,
+    g.lifeMe!=null||g.lifeOpp!=null?`Vides ${g.lifeMe==null?"?":g.lifeMe}–${g.lifeOpp==null?"?":g.lifeOpp}`:null,
+    g.dur!=null?`${Math.max(1,Math.round(g.dur/60))} min`:null].filter(Boolean).join(" · ");
+  const act=i==null?`data-act="loose" data-id="${g.id}"`:`data-act="gedit" data-i="${i}"`;
+  return `<button class="li" ${act}><span class="b ${resCls[g.res]||"none"}">${i==null?"":"P"+(i+1)+" · "}${resLbl[g.res]||"?"}</span>
+   <div class="grow"><div class="s" style="color:var(--tx)">${bits}</div>${g.note?`<div class="s">${h(g.note)}</div>`:""}</div><span class="chev">›</span></button>`;
+}
+function tDetailH(t){
+  return `<button class="back" data-act="up">‹ Tornejos</button>
+   <div class="row" style="align-items:center"><div><h2>${h(t.name)}</h2><div class="mu sm">${fmtDate(t.date)}${t.place?" · "+h(t.place):""} · ${h(t.format||"")}</div>
+    <div style="margin-top:8px"><span class="b ${t.drop?"bad":t.closed?"none":"good"}">${tStatus(t)}</span></div></div>
+   <div style="flex:none;text-align:right"><div class="score">${tRecord(t)}</div><div class="mu sm">rondes</div></div></div>
+   <div style="height:14px"></div>
+   ${t.rounds.map(r=>{const rr=roundRes(r);const act=S.active&&S.active.r===r.id;
+     return `<button class="li" data-act="ropen" data-id="${r.id}"><span class="b">${rl(r)}</span>
+      <div class="grow"><div class="t">${h(r.opp||"Rival")}</div><div class="s">${h(archName(r))}${act?" · activa":""}</div></div>
+      <span class="b ${rr.cls}">${rr.txt}</span><span class="chev">›</span></button>`}).join("")||'<p class="empty">Cap ronda encara.</p>'}
+   <div class="stack" style="margin-top:12px">
+   ${t.closed?`<button class="btn" data-act="treopen">Reobrir torneig</button>`
+     :`<button class="btn pri" data-act="rnew">＋ Nova ronda</button>
+       <div class="row"><button class="btn slim" data-act="tclose">Tancar torneig</button><button class="btn slim" data-act="tdrop">Fer drop</button></div>`}
+   <div class="row"><button class="btn slim ghost" data-act="tedit">Editar</button><button class="btn slim ghost dng" data-act="tdel">Esborrar</button></div></div>`;
+}
+function roundH(t,r){
+  const rr=roundRes(r),p=planFor(r),done=roundDone(r);
+  return `<button class="back" data-act="up">‹ ${h(t.name)}</button>
+   <div class="row" style="align-items:center"><div><div class="mu sm">${rlLong(r)}${r.phase==="swiss"?" · suís":""}</div><h2>${h(r.opp||"Rival")}</h2><div class="mu">${h(archName(r))}</div></div>
+   <div style="flex:none;text-align:right"><div class="score ${rr.cls}">${rr.txt}</div><div class="mu sm">${rr.lbl}</div></div></div>
+   <div class="row" style="margin:14px 0"><button class="btn pri" data-act="rlife">Comptador</button><button class="btn" data-act="redit">Editar ronda</button></div>
+   <div class="card">${p?sideBlockH(p,true):`<p class="mu">No hi ha pla de side per a «${h(archName(r))}».</p><button class="btn slim" data-act="pnew" data-name="${h(r.arch==="Altres"?(r.archOther||""):"")}">＋ Crear pla per a aquest arquetip</button>`}</div>
+   <h4 class="mu" style="margin-top:18px">Partides</h4>
+   ${r.games.map((g,i)=>gameRowH(g,i)).join("")||'<p class="mu sm">Cap partida. Juga amb el comptador i prem «Fi», o afegeix-la a mà.</p>'}
+   ${done?"":`<button class="btn" data-act="gadd" style="margin-top:6px">＋ Afegir partida ${r.games.length+1} a mà</button>`}
+   <button class="btn slim dng ghost" data-act="rdel" style="margin-top:22px">Esborrar ronda</button>`;
+}
+function tFormH(t){
+  return `<h3>${t.id?"Editar torneig":"Nou torneig"}</h3>
+   <label class="l">Nom</label><input class="f" id="f-tn" value="${h(t.name)}" placeholder="p. ex. Pauper setmanal">
+   <div class="row"><div><label class="l">Data</label><input class="f" id="f-td" type="date" value="${h(t.date)}"></div>
+   <div><label class="l">Format</label><input class="f" id="f-tf" value="${h(t.format)}"></div></div>
+   <label class="l">Lloc</label><input class="f" id="f-tl" value="${h(t.place)}" placeholder="Botiga / ciutat">
+   <div class="stack" style="margin-top:18px"><button class="btn pri" data-act="tsave">Guardar</button><button class="btn ghost" data-act="close">Cancel·lar</button></div>`;
+}
+function rFormH(r){
+  return `<h3>${r.id?"Editar ronda":"Nova ronda"}</h3>
+   <label class="l">Fase</label>${segH("phase",Object.entries(PHASES),r.phase,1)}
+   <label class="l">Rival</label><input class="f" id="f-ro" value="${h(r.opp)}" placeholder="Nom del rival" autocomplete="off">
+   <label class="l">Arquetip</label><select class="f" id="f-ra"><option value="">— Tria —</option>${archOptions(r.arch)}</select>
+   <div id="f-rx" ${r.arch==="Altres"?"":"hidden"}><label class="l">Quin arquetip?</label><input class="f" id="f-rxo" value="${h(r.archOther)}" placeholder="p. ex. Gruul Ponza"></div>
+   <div id="f-prev" style="margin-top:14px"></div>
+   <div class="stack" style="margin-top:18px"><button class="btn pri" data-act="rsave">${r.id?"Guardar":"Crear ronda"}</button><button class="btn ghost" data-act="close">Cancel·lar</button></div>`;
+}
+function rFormMount(){
+  const upd=()=>{
+    const a=$("#f-ra").value;$("#f-rx").hidden=a!=="Altres";
+    const p=planByName(a==="Altres"?$("#f-rxo").value.trim():a);
+    $("#f-prev").innerHTML=p?`<div class="card" style="margin:0">${sideBlockH(p,true,true)}</div>`:"";
+  };
+  $("#f-ra").addEventListener("change",upd);$("#f-rxo").addEventListener("input",upd);upd();
+}
+function nextPhase(t){
+  const last=t.rounds[t.rounds.length-1];
+  if(!last)return"swiss";
+  return last.phase==="top8"?"top4":last.phase==="top4"?"final":last.phase||"swiss";
+}
+
+/* ---------- Side ---------- */
+function linesH(arr,sign){return `<ul>${arr.map(([n,c])=>`<li><span class="n">${sign}${n}</span>${h(c)}</li>`).join("")||'<li class="mu">—</li>'}</ul>`}
+function sideBlockH(p,inRound,preview){
+  const emptyPlan=!p.ins.length&&!p.outs.length&&!p.pla;
+  return `${inRound?`<h3 style="margin:0">Side vs ${h(p.name)}</h3>`:""}
+   <div class="badges"><span class="b ${valCls(p.val)}">${h(p.val||"—")}</span><span class="b ${confCls(p.conf)}">Confiança ${h((p.conf||"—").toLowerCase())}</span>
+   ${p.wr!=null?`<span class="b">WR est. ${p.wr}%</span>`:""}${p.meta!=null?`<span class="b">Meta ${p.meta}%</span>`:""}${p.d2!=null?`<span class="b">Day 2 ${p.d2}%</span>`:""}${p.conv!=null?`<span class="b">Conversió ${p.conv}%</span>`:""}</div>
+   ${(p.alias||[]).length?`<p class="mu sm" style="margin:8px 0 0">També per a: ${h(p.alias.join(", "))}</p>`:""}
+   ${emptyPlan?`<p class="mu sm">Encara no has escrit el pla de side contra aquest arquetip.</p>`
+     :`<div class="sidebox"><div class="in"><h4>Entren</h4>${linesH(p.ins,"+")}</div><div class="out"><h4>Surten</h4>${linesH(p.outs,"−")}</div></div>`}
+   ${preview?"":`${p.pla?`<div class="plan">${h(p.pla)}</div>`:""}${inRound?`<button class="btn slim ghost" data-act="pedit" data-id="${p.id}" style="margin-top:10px">✎ Editar pla</button>`:""}`}`;
+}
+let sideQ="";
+function sideH(){
+  const u=S.ui;
+  if(u.side){const p=DP().find(x=>x.id===u.side);if(p)return sideDetailH(p);u.side=null}
+  const c=activeCtx(),ap=c&&planFor(c.r);
+  return `<div class="search"><input class="f" id="sq" type="search" placeholder="Cerca arquetip…" value="${h(sideQ)}" autocomplete="off"></div>
+   ${ap?`<button class="li" id="sact" ${sideQ?"hidden":""} data-act="popen" data-id="${ap.id}" style="box-shadow:inset 0 0 0 1px var(--ac)"><span class="dot ${valCls(ap.val)}"></span><div class="grow"><div class="t">${h(ap.name)}</div><div class="s">Rival de la ronda activa · ${h(c.r.opp||"")}</div></div><span class="chev">›</span></button>`:""}
+   <div id="slist">${sideListH()}</div>
+   <div class="stack" style="margin-top:16px"><button class="btn slim" data-act="pnew">＋ Nou arquetip</button>
+   ${S.deck==="spy"?`<button class="btn slim ghost dng" data-act="preset">Restaurar plans de l'Excel</button>`:""}</div>`;
+}
+function sideListH(){
+  const q=sideQ.trim().toLowerCase();
+  const ps=plansSorted().filter(p=>!q||q.split(/\s+/).every(w=>(p.name+" "+(p.alias||[]).join(" ")).toLowerCase().includes(w)));
+  return ps.map(p=>`<button class="li" data-act="popen" data-id="${p.id}"><span class="dot ${valCls(p.val)}"></span>
+    <div class="grow"><div class="t">${h(p.name)}</div><div class="s">${h(p.val||"")}${p.meta!=null?" · meta "+p.meta+"%":""}${p.ins.length||p.outs.length?` · +${sum(p.ins)}/−${sum(p.outs)}`:" · sense pla"}${q&&(p.alias||[]).some(a=>a.toLowerCase().includes(q))?" · inclou "+h(p.alias.filter(a=>a.toLowerCase().includes(q)).join(", ")):""}</div></div><span class="chev">›</span></button>`).join("")
+    ||`<p class="empty">Cap arquetip coincideix amb «${h(sideQ)}».</p>`;
+}
+function bindSearch(){
+  const i=$("#sq");if(!i)return;
+  i.addEventListener("input",()=>{sideQ=i.value;$("#slist").innerHTML=sideListH();const a=$("#sact");if(a)a.hidden=!!sideQ.trim()});
+  i.addEventListener("keydown",e=>{if(e.key==="Enter"){const f=$("#slist [data-act=popen]");if(f){i.blur();f.click()}}});
+}
+function sideDetailH(p){
+  return `<button class="back" data-act="up">‹ Tots els arquetips</button><h2>${h(p.name)}</h2>${sideBlockH(p,false)}
+   <div class="row" style="margin-top:16px"><button class="btn" data-act="pedit" data-id="${p.id}">✎ Editar pla</button></div>`;
+}
+const sum=a=>a.reduce((s,[n])=>s+n,0);
+function parseLines(txt){
+  return txt.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{
+    const m=l.match(/^[+\-−–]?\s*(\d+)\s*[x×]?\s+(.+)$/i);
+    return m?[Number(m[1]),m[2].trim()]:[1,l.replace(/^[+\-−–]\s*/,"")];
+  });
+}
+const fmtLines=(arr,sign)=>arr.map(([n,c])=>`${sign}${n} ${c}`).join("\n");
+function sideChecks(ins,outs){
+  const w=[];
+  if(sum(ins)!==sum(outs))w.push(`No quadra: entren ${sum(ins)} i surten ${sum(outs)}.`);
+  if(S.deck!=="spy")return w; // la llista de cartes i còpies només la tenim per a Spy Combo
+  for(const [n,c] of ins){const m=POOL.side[c];if(m==null)w.push(`«${c}» no és a la llista del side.`);else if(n>m)w.push(`${c}: només n'hi ha ${m} al side.`)}
+  for(const [n,c] of outs){const m=POOL.main[c];if(m==null)w.push(`«${c}» no és a la llista de cartes del main que surten.`);else if(n>m)w.push(`${c}: només n'hi ha ${m} al main.`)}
+  return w;
+}
+function pFormH(p){
+  return `<h3>${p.id?"Editar pla":"Nou arquetip"}</h3>
+   <label class="l">Arquetip</label><input class="f" id="f-pn" value="${h(p.name)}">
+   <div class="row"><div><label class="l">Valoració</label><select class="f" id="f-pv">${VALS.map(v=>`<option ${v===p.val?"selected":""}>${v}</option>`).join("")}</select></div>
+   <div><label class="l">Confiança</label><select class="f" id="f-pc">${CONFS.map(v=>`<option ${v===p.conf?"selected":""}>${v}</option>`).join("")}</select></div></div>
+   <div class="row"><div><label class="l">WR estimat %</label><input class="f" id="f-pw" type="number" inputmode="decimal" step="0.5" value="${p.wr==null?"":p.wr}"></div>
+   <div><label class="l">Meta %</label><input class="f" id="f-pm" type="number" inputmode="decimal" step="0.01" value="${p.meta==null?"":p.meta}"></div></div>
+   <label class="l">ENTREN (una carta per línia: «2 Faerie Macabre»)</label><textarea class="f" id="f-pi">${h(fmtLines(p.ins,"+"))}</textarea>
+   <label class="l">SURTEN</label><textarea class="f" id="f-po">${h(fmtLines(p.outs,"−"))}</textarea>
+   <div id="f-pchk"></div>
+   <label class="l">Pla de joc</label><textarea class="f" id="f-pp" style="min-height:150px">${h(p.pla)}</textarea>
+   <div class="stack" style="margin-top:18px"><button class="btn pri" data-act="psave">Guardar</button>
+   ${p.id?'<button class="btn ghost dng" data-act="pdel">Esborrar arquetip</button>':""}<button class="btn ghost" data-act="close">Cancel·lar</button></div>`;
+}
+function pFormMount(){
+  const chk=()=>{const w=sideChecks(parseLines($("#f-pi").value),parseLines($("#f-po").value));
+    $("#f-pchk").innerHTML=w.length?`<div class="warn">${w.map(h).join("<br>")}</div>`:`<p class="ok sm">✓ Quadra: entren tantes cartes com en surten.</p>`};
+  $("#f-pi").addEventListener("input",chk);$("#f-po").addEventListener("input",chk);chk();
+}
+
+/* ---------- Estadístiques ---------- */
+function rec(games){let w=0,l=0,d=0;for(const g of games){if(g.res==="W")w++;else if(g.res==="L")l++;else if(g.res==="D")d++}const n=w+l+d;return{w,l,d,n,pct:n?w/n:null}}
+const recTxt=r=>`${r.w}-${r.l}${r.d?"-"+r.d:""}`;
+const pctTxt=p=>p==null?"—":Math.round(p*100)+"%";
+function roundOutcomes(rounds){return rounds.filter(r=>r.games.length&&roundDone(r)).map(r=>{const s=score(r);return{res:s.w>s.l?"W":s.w<s.l?"L":"D"}})}
+function scopeData(scope){
+  const ts=scope==="all"?DT():scope==="loose"?[]:DT().filter(t=>t.id===scope);
+  const rows=[];// {g,t,r,i}
+  for(const t of ts)for(const r of t.rounds)r.games.forEach((g,i)=>rows.push({g,t,r,i}));
+  if(scope==="loose")DL().forEach(g=>rows.push({g,t:null,r:null,i:null}));
+  return{ts,rows,rounds:ts.flatMap(t=>t.rounds)};
+}
+function statRowH(name,r,sub){
+  return `<div class="srow"><div class="top"><div class="t">${h(name)}</div><div class="pv">${pctTxt(r.pct)}</div></div>
+   <div class="s">${sub}</div>
+   <div class="meter" role="img" aria-label="${h(name)}: ${pctTxt(r.pct)}"><i style="width:${r.pct==null?0:Math.round(r.pct*100)}%"></i><b></b></div></div>`;
+}
+function statsH(){
+  const sc=S.ui.stScope||"all",scT=T(sc);
+  const scope=sc==="all"||sc==="loose"||(scT&&scT.deck===S.deck)?sc:"all";
+  const {ts,rows,rounds}=scopeData(scope);
+  const opts=`<option value="all">Tots els tornejos · ${h(deckName(S.deck))}</option>${DT().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(t=>`<option value="${t.id}" ${t.id===scope?"selected":""}>${h(t.name)} · ${fmtDate(t.date)}</option>`).join("")}<option value="loose" ${scope==="loose"?"selected":""}>Partides soltes</option>`;
+  const head=`<select class="f" id="st-scope" style="margin-bottom:12px">${opts}</select>`;
+  const csvBtn=`<button class="btn slim" data-act="csv" style="margin-top:14px">⬇ Exportar partides (CSV per a Excel)</button>`;
+  if(!rows.length)return head+`<p class="empty">Encara no hi ha partides en aquesta selecció.</p>`+csvBtn;
+  const games=rows.map(x=>x.g),gR=rec(games),rR=rec(roundOutcomes(rounds));
+  const play=rec(games.filter(g=>g.start==="play")),draw=rec(games.filter(g=>g.start==="draw")),noStart=games.filter(g=>!g.start).length;
+  const inRound=rows.filter(x=>x.r);
+  const pre=rec(inRound.filter(x=>x.i===0).map(x=>x.g)),post=rec(inRound.filter(x=>x.i>0).map(x=>x.g));
+  const timed=games.filter(g=>g.dur!=null),avg=timed.length?timed.reduce((s,g)=>s+g.dur,0)/timed.length:null;
+  const sub=r=>`${recTxt(r)} · ${pl(r.n,"partida","partides")}`;
+  let html=head+`<div class="tiles">
+    ${scope!=="loose"?`<div class="tile"><div class="k">Rondes</div><div class="v">${pctTxt(rR.pct)}</div><div class="s">${recTxt(rR)} · ${pl(rR.n,"acabada","acabades")}</div></div>`:""}
+    <div class="tile"${scope==="loose"?' style="grid-column:1/-1"':""}><div class="k">Partides</div><div class="v">${pctTxt(gR.pct)}</div><div class="s">${recTxt(gR)} · ${pl(gR.n,"jugada","jugades")}</div></div>
+    ${avg!=null?`<div class="tile" style="grid-column:1/-1"><div class="k">Durada mitjana d'una partida</div><div class="v">${Math.round(avg/60)} min</div><div class="s">${pl(timed.length,"partida cronometrada","partides cronometrades")}</div></div>`:""}</div>
+   <div class="card"><h4 class="mu">Jugant vs robant</h4>
+    ${statRowH("Començant jugant",play,sub(play))}${statRowH("Començant robant",draw,sub(draw))}
+    ${noStart?`<p class="mu sm" style="margin:8px 0 0">${pl(noStart,"partida","partides")} sense indicar si jugaves o robaves.</p>`:""}</div>`;
+  if(inRound.length)html+=`<div class="card"><h4 class="mu">Abans i després del side</h4>
+    ${statRowH("Partida 1 (sense side)",pre,sub(pre))}${statRowH("Partides 2 i 3 (amb side)",post,sub(post))}</div>`;
+  if(scope!=="loose"){
+    const by={};
+    for(const r of rounds){if(!r.games.length)continue;const k=archName(r);(by[k]=by[k]||{rounds:[],games:[]}).rounds.push(r);by[k].games.push(...r.games)}
+    const list=Object.entries(by).map(([k,v])=>({k,rr:rec(roundOutcomes(v.rounds)),gr:rec(v.games),p:planByName(k)}))
+      .sort((a,b)=>b.gr.n-a.gr.n||a.k.localeCompare(b.k));
+    html+=`<div class="card"><h4 class="mu">Per arquetip <span style="text-transform:none;letter-spacing:0">(% de partides)</span></h4>
+      ${list.map(x=>statRowH(x.k,x.gr,`Rondes ${recTxt(x.rr)} · Partides ${recTxt(x.gr)}${x.p&&x.p.wr!=null?` · estimat ${x.p.wr}%`:""}`)).join("")}</div>`;
+  }
+  if(scope==="all"&&ts.length){
+    html+=`<div class="card"><h4 class="mu">Per torneig <span style="text-transform:none;letter-spacing:0">(% de partides)</span></h4>
+      ${[...ts].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(t=>{const g=rec(t.rounds.flatMap(r=>r.games));
+        return statRowH(t.name,g,`${fmtDate(t.date)} · Rondes ${tRecord(t)} · Partides ${recTxt(g)}${t.drop?" · drop":""}`)}).join("")}</div>`;
+  }
+  return html+`<p class="mu sm">Només compta el deck ${h(deckName(S.deck))}. El percentatge és victòries ÷ total (els empats compten com a no-victòria). La línia vertical marca el 50%. Les rondes encara en joc no compten a «Rondes».</p>`+csvBtn;
+}
+document.addEventListener("change",e=>{if(e.target.id==="st-scope"){S.ui.stScope=e.target.value;save();render()}});
+
+/* ---------- Exportació CSV (tots els decks) ---------- */
+function csvFile(){
+  const cell=v=>{v=v==null?"":String(v);return /[;"\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const head=["Deck","Torneig","Data torneig","Lloc","Format","Estat torneig","Ronda","Fase","Rival","Arquetip","Resultat ronda","Victòries ronda","Derrotes ronda","Empats ronda","Partida","Resultat","Començo","Mulligans meus","Mulligans rival","Vida meva","Vida rival","Durada (min)","Nota","Data i hora partida"];
+  const st=g=>g.start==="play"?"Jugant":g.start==="draw"?"Robant":"";
+  const du=g=>g.dur==null?"":(g.dur/60).toFixed(1).replace(".",",");
+  const lines=[head];
+  const ts=[...S.tournaments].sort((a,b)=>(a.date||"").localeCompare(b.date||"")||a.created-b.created);
+  for(const t of ts)for(const r of t.rounds){const s=score(r),rr=roundRes(r);
+    r.games.forEach((g,i)=>lines.push([deckName(t.deck),t.name,fmtDate(t.date),t.place,t.format,tStatus(t),r.n,PHASES[r.phase]||PHASES.swiss,r.opp,archName(r),rr.lbl,s.w,s.l,s.d,i+1,resLbl[g.res]||"",st(g),g.mullMe||0,g.mullOpp||0,g.lifeMe,g.lifeOpp,du(g),g.note,fmtStamp(g.ts)]))}
+  for(const g of S.loose)lines.push([deckName(g.deck),"Partida solta","","","","","","","","","","","","","",resLbl[g.res]||"",st(g),g.mullMe||0,g.mullOpp||0,g.lifeMe,g.lifeOpp,du(g),g.note,fmtStamp(g.ts)]);
+  // BOM + punt i coma: l'Excel en català/castellà l'obre amb accents i columnes correctes.
+  return {file:new File(["﻿"+lines.map(l=>l.map(cell).join(";")).join("\r\n")],`pauper-partides-${today()}.csv`,{type:"text/csv"}),n:lines.length-1};
+}
+function downloadFile(f){
+  const url=URL.createObjectURL(f),a=document.createElement("a");
+  a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+
+/* ---------- Còpia de seguretat (JSON, tots els decks) ---------- */
+const KEY_PREV=KEY+".abans-importar";
+const localGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+function dataSig(){const s=JSON.stringify([S.tournaments,S.loose,S.plans,S.decks]);let x=5381;for(let i=0;i<s.length;i++)x=(x*33+s.charCodeAt(i))|0;return x}
+const CAN_SHARE=(()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(["{}"],"x.json",{type:"application/json"})]}))}catch(e){return false}})();
+function backupCardH(){
+  const b=S.backup,pend=b.sig!==dataSig(),hasPrev=!!localGet(KEY_PREV);
+  const status=!b.ts?"Encara no has fet cap còpia.":`Última còpia: ${fmtStamp(b.ts)} · ${pend?"hi ha canvis nous sense copiar":"al dia ✓"}`;
+  return `<div class="card" style="margin-top:22px"><h4 class="mu">Dades · tots els decks</h4>
+   ${cloudLineH()}
+   <p class="sm" style="color:${pend?"var(--am)":"var(--gr)"};margin:0 0 12px">${status}</p>
+   <div class="row"><button class="btn slim" data-act="bkdl">⬇ Exportar JSON</button>${CAN_SHARE?'<button class="btn slim" data-act="bksh">Compartir…</button>':""}</div>
+   <button class="btn slim ghost" data-act="bkimp" style="margin-top:8px">⬆ Importar JSON</button>
+   <button class="btn slim ghost" data-act="csv">⬇ Exportar partides (CSV)</button>
+   ${hasPrev?`<button class="btn slim ghost dng" data-act="bkundo">Desfer l'última importació</button>`:""}
+   <p class="mu sm" id="store-info" style="margin-top:10px">Les dades es guarden en aquest mòbil.</p>
+   <p class="mu sm" style="margin:0">Versió de l'app: ${APP_VERSION}</p></div>`;
+}
+function backupFile(){
+  const d=new Date(),data=clone(S);delete data.ui;
+  const name=`pauper-copia-${today()}-${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+  return new File([JSON.stringify({app:"spy-walls",format:2,exportat:d.toISOString(),dades:data},null,1)],name,{type:"application/json"});
+}
+function markBackup(){S.backup={ts:Date.now(),sig:dataSig()};save();if(S.ui.tab==="tour")render()}
+function importText(txt){
+  let j;try{j=JSON.parse(txt)}catch(e){toast("El fitxer no és un JSON vàlid");return}
+  const d=j&&j.dades?j.dades:j;
+  if(!d||!Array.isArray(d.tournaments)||!Array.isArray(d.plans)){toast("Aquest JSON no és una còpia d'aquesta app");return}
+  const nr=d.tournaments.reduce((s,t)=>s+(t.rounds||[]).length,0);
+  const ng=d.tournaments.reduce((s,t)=>s+(t.rounds||[]).reduce((a,r)=>a+(r.games||[]).length,0),0)+(d.loose||[]).length;
+  const when=j.exportat?` del ${fmtDate(j.exportat.slice(0,10))}`:"";
+  if(!confirm(`Importar la còpia${when}?\n\n${d.tournaments.length} tornejos · ${nr} rondes · ${ng} partides · ${d.plans.length} plans\n\nSubstituirà TOTES les dades actuals d'aquest mòbil. Les actuals es guarden un cop per si vols desfer la importació.`))return;
+  try{localStorage.setItem(KEY_PREV,JSON.stringify(S))}catch(e){if(!confirm("No s'han pogut guardar les dades actuals per desfer. Continuar igualment?"))return}
+  S=normalize(d);S.ui={tab:"tour",t:null,r:null,side:null,stScope:"all"};
+  S.backup={ts:S.backup&&S.backup.ts||Date.now(),sig:dataSig()};
+  save();closeSheet();render();toast("Còpia importada ✓");
+  if(!S.deck)showDecks();
+}
+document.addEventListener("change",e=>{
+  if(e.target.id!=="imp")return;
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const rd=new FileReader();rd.onload=()=>importText(String(rd.result));rd.onerror=()=>toast("No s'ha pogut llegir el fitxer");rd.readAsText(f);
+});
+
+/* ============ Accions ============ */
+function closeTournament(t,drop){
+  t.closed=true;t.drop=!!drop;t.closedAt=Date.now();
+  if(S.active&&S.active.t===t.id)S.active=null;
+  save();render();toast(drop?"Drop registrat. Recorda fer una còpia.":"Torneig tancat. Recorda fer una còpia.");
+}
+const A={
+  tab(d){S.ui.tab=d.tab;save();render();if(d.tab!=="life")arm()},
+  up(){up()},
+  close(){closeSheet()},
+  seg(d,el){SH.vals[d.name]=SH.vals[d.name]===d.val&&!d.req?null:d.val;
+    el.parentNode.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.val===SH.vals[d.name]))},
+  step(d){const v=Math.max(0,Math.min(7,(SH.vals[d.name]||0)+Number(d.d)));SH.vals[d.name]=v;$("#st-"+d.name).textContent=v},
+  /* decks */
+  deckpick(){showDecks()},
+  deckclose(){hideDecks()},
+  deckset(d){
+    if(d.id==="casual"){S.casual=true;save();hideDecks();render();return}
+    S.casual=false;
+    if(S.deck!==d.id){S.deck=d.id;S.ui.t=null;S.ui.r=null;S.ui.side=null;S.ui.stScope="all";sideQ=""}
+    save();hideDecks();render();
+  },
+  decknew(){
+    const name=(prompt("Nom del deck nou:")||"").trim();if(!name)return;
+    if(S.decks.some(x=>x.name.toLowerCase()===name.toLowerCase())){toast("Ja tens un deck amb aquest nom");return}
+    const id=uid();S.decks.push({id,name});S.plans=S.plans.concat(stubPlans(id,name));save();showDecks();
+  },
+  /* vides */
+  life(d){changeLife(d.w,Number(d.d))},
+  undo(){const L=LIFE(),e=L.log.pop();if(!e)return;L[e.w]-=e.d;save();updLife();
+    if(SH&&SH.kind==="hist"){$("#pane").innerHTML=histH();histMount()}toast(`Desfet: ${e.w==="me"?"Jo":"Rival"} ${sgn(e.d)}`)},
+  hist(){openSheet(histH(),{kind:"hist",mount:histMount})},
+  timer(){
+    const L=LIFE();
+    if(!L.t0){L.t0=Date.now();save();updLife();return}
+    if(!S.casual){openGameForm("life");return}
+    // Casual: s'acaba la partida sense guardar res; només s'ensenya quant ha durat
+    const dur=fmtClock((Date.now()-L.t0)/1000);
+    if(!confirm(`Acabar la partida? Ha durat ${dur}.\n\nLes vides tornaran a 20 i no es guardarà res.`))return;
+    S.casualLife=newLife();save();render();toast(`Partida acabada · ${dur}`);
+  },
+  lifereset(){
+    const L=LIFE();
+    if((L.log.length||L.t0)&&!confirm(S.casual?"Començar una partida nova? Les vides tornaran a 20.":"Descartar aquesta partida sense guardar-la?"))return;
+    if(S.casual)S.casualLife=newLife();else S.life=newLife();
+    save();closeSheet();render();toast(S.casual?"Partida nova":"Partida descartada")},
+  lifemenu(){
+    const c=activeCtx(),p=c&&planFor(c.r);
+    openSheet(`<h3>Opcions</h3><div class="stack">
+      ${p?`<button class="btn" data-act="sidesheet" data-id="${p.id}">Pla de side vs ${h(p.name)}</button>`:""}
+      ${c?`<button class="btn" data-act="goround">Anar a ${rlLong(c.r).toLowerCase()==="final"?"la final":rlLong(c.r)}</button>`:""}
+      <button class="btn" data-act="rotate">${S.settings.rotate?"✓ ":""}Girar el marcador del rival</button>
+      <button class="btn" data-act="wake">${S.settings.wake?"✓ ":""}Mantenir la pantalla encesa</button>
+      <button class="btn ghost dng" data-act="lifereset">${S.casual?"Tornar les vides a 20":"Descartar la partida sense guardar"}</button>
+      <button class="btn ghost" data-act="close">Tancar</button></div>`,{kind:"menu"})},
+  rotate(){S.settings.rotate=!S.settings.rotate;save();closeSheet();render()},
+  wake(){S.settings.wake=!S.settings.wake;save();closeSheet();applyWake(true)},
+  sidesheet(d){const p=S.plans.find(x=>x.id===d.id);if(!p)return;
+    openSheet(`<h3>Side vs ${h(p.name)}</h3>${sideBlockH(p,false)}<button class="btn" data-act="close" style="margin-top:16px">Tancar</button>`,{kind:"side"})},
+  goround(){const c=activeCtx();if(!c)return;closeSheet();S.ui.tab="tour";S.ui.t=c.t.id;S.ui.r=c.r.id;save();render();arm()},
+  gsave(){
+    const g=readGame();
+    if(!g.res){toast("Tria el resultat");return}
+    if(SH.mode==="life"){
+      const tgt=$("#f-target").value,c=activeCtx();
+      const full=Object.assign(g,{id:uid(),ts:Date.now(),tStart:S.life.t0,tEnd:SH.tEnd,log:S.life.log.map(e=>[e.w==="me"?0:1,e.d])});
+      let msg;
+      if(tgt==="round"&&c&&!roundDone(c.r)){c.r.games.push(full);msg=`Guardada a ${rl(c.r)}: ${roundRes(c.r).txt}${roundDone(c.r)?" · ronda acabada":""}`}
+      else{full.deck=S.deck;S.loose.push(full);msg="Guardada com a partida solta"}
+      S.life=newLife();save();closeSheet();render();toast(msg);
+    }else if(SH.mode==="edit"){Object.assign(SH.game,g);save();closeSheet();render();toast("Partida actualitzada")}
+    else{SH.round.games.push(Object.assign(g,{id:uid(),ts:Date.now()}));save();closeSheet();render();toast("Partida afegida")}
+  },
+  /* torneig */
+  tnew(){openSheet(tFormH({name:"",date:today(),place:"",format:"Pauper"}),{kind:"t"})},
+  tedit(){const t=T(S.ui.t);openSheet(tFormH(t),{kind:"t",t})},
+  tsave(){
+    const name=$("#f-tn").value.trim();if(!name){toast("Posa-hi un nom");return}
+    const f={name,date:$("#f-td").value,place:$("#f-tl").value.trim(),format:$("#f-tf").value.trim()||"Pauper"};
+    if(SH.t)Object.assign(SH.t,f);
+    else{const t=Object.assign(f,{id:uid(),deck:S.deck,created:Date.now(),rounds:[],closed:false,drop:false});S.tournaments.push(t);S.ui.t=t.id;S.ui.r=null}
+    save();closeSheet();render();arm();
+  },
+  topen(d){S.ui.t=d.id;S.ui.r=null;save();render();arm()},
+  tdel(){const t=T(S.ui.t);if(!confirm(`Esborrar el torneig «${t.name}» i les seves ${t.rounds.length} rondes? No es pot desfer.`))return;
+    S.tournaments=S.tournaments.filter(x=>x!==t);if(S.active&&S.active.t===t.id)S.active=null;S.ui.t=null;save();render()},
+  tclose(){const t=T(S.ui.t),open=t.rounds.some(r=>r.games.length&&!roundDone(r));
+    if(!confirm(`Tancar «${t.name}» amb ${tRecord(t)}?${open?"\n\nAtenció: hi ha una ronda que encara està en joc.":""}\n\nJa no s'hi podran afegir rondes (el pots reobrir quan vulguis).`))return;
+    closeTournament(t,false)},
+  tdrop(){const t=T(S.ui.t);
+    if(!confirm(`Fer drop de «${t.name}» després de ${pl(t.rounds.length,"ronda","rondes")} (${tRecord(t)})?\n\nEl torneig quedarà tancat i marcat com a drop.`))return;
+    closeTournament(t,true)},
+  treopen(){const t=T(S.ui.t);t.closed=false;t.drop=false;save();render();toast("Torneig reobert")},
+  rnew(){const t=T(S.ui.t),ph=nextPhase(t);
+    openSheet(rFormH({n:t.rounds.length+1,opp:"",arch:"",archOther:"",phase:ph}),{kind:"r",t,mount:rFormMount,vals:{phase:ph}})},
+  redit(){const t=T(S.ui.t),r=R(t,S.ui.r);openSheet(rFormH(r),{kind:"r",t,r,mount:rFormMount,vals:{phase:r.phase||"swiss"}})},
+  rsave(){
+    const arch=$("#f-ra").value,f={opp:$("#f-ro").value.trim(),arch,archOther:arch==="Altres"?$("#f-rxo").value.trim():"",phase:SH.vals.phase||"swiss"};
+    if(SH.r)Object.assign(SH.r,f);
+    else{const r=Object.assign(f,{id:uid(),n:SH.t.rounds.length+1,games:[]});SH.t.rounds.push(r);S.ui.r=r.id;S.active={t:SH.t.id,r:r.id}}
+    save();closeSheet();render();arm();
+  },
+  ropen(d){S.ui.r=d.id;const t=T(S.ui.t);if(t&&!t.closed)S.active={t:S.ui.t,r:d.id};save();render();arm()},
+  rlife(){S.active={t:S.ui.t,r:S.ui.r};S.ui.tab="life";save();render()},
+  rdel(){const t=T(S.ui.t),r=R(t,S.ui.r);if(!confirm(`Esborrar ${rlLong(r)} vs ${r.opp||"Rival"}?`))return;
+    t.rounds=t.rounds.filter(x=>x!==r);t.rounds.forEach((x,i)=>x.n=i+1);if(S.active&&S.active.r===r.id)S.active=null;S.ui.r=null;save();render()},
+  gadd(){const r=R(T(S.ui.t),S.ui.r);openGameForm("add",r)},
+  gedit(d){const r=R(T(S.ui.t),S.ui.r);openGameForm("edit",r,r.games[Number(d.i)])},
+  gdel(){if(!confirm("Esborrar aquesta partida?"))return;
+    if(SH.round)SH.round.games=SH.round.games.filter(g=>g!==SH.game);else S.loose=S.loose.filter(g=>g!==SH.game);
+    save();closeSheet();render()},
+  loose(d){const g=S.loose.find(x=>x.id===d.id);if(g)openGameForm("edit",null,g)},
+  /* dades */
+  bkdl(){const f=backupFile();downloadFile(f);markBackup();toast("Còpia descarregada: "+f.name)},
+  csv(){
+    const {file,n}=csvFile();if(!n){toast("Encara no hi ha partides per exportar");return}
+    if(CAN_SHARE&&/iPhone|iPad/.test(navigator.userAgent)){navigator.share({files:[file],title:"Partides Pauper"}).catch(()=>{});return}
+    downloadFile(file);toast(`CSV descarregat: ${pl(n,"partida","partides")}`);
+  },
+  bksh(){
+    const f=backupFile();
+    navigator.share({files:[f],title:"Còpia Pauper"}).then(()=>{markBackup();toast("Còpia compartida ✓")})
+      .catch(e=>{if(e&&e.name!=="AbortError")toast("No s'ha pogut compartir")});
+  },
+  bkimp(){const i=$("#imp");i.value="";i.click()},
+  bkundo(){
+    const prev=localGet(KEY_PREV);if(!prev)return;
+    if(!confirm("Tornar a les dades que tenies abans de l'última importació? Les dades actuals es perdran."))return;
+    try{S=normalize(JSON.parse(prev));S.ui={tab:"tour",t:null,r:null,side:null,stScope:"all"};localStorage.removeItem(KEY_PREV)}catch(e){toast("No s'ha pogut recuperar");return}
+    save();render();toast("Importació desfeta");if(!S.deck)showDecks();
+  },
+  /* side */
+  popen(d){S.ui.side=d.id;save();render();arm()},
+  pnew(d){openSheet(pFormH({name:d.name||"",val:"Sense dades",conf:"Baixa",wr:null,meta:null,ins:[],outs:[],pla:""}),{kind:"p",mount:pFormMount})},
+  pedit(d){const p=S.plans.find(x=>x.id===d.id);openSheet(pFormH(p),{kind:"p",p,mount:pFormMount})},
+  psave(){
+    const name=$("#f-pn").value.trim();if(!name){toast("Posa-hi el nom de l'arquetip");return}
+    const dup=planByName(name);if(dup&&dup!==SH.p){toast("Ja existeix un arquetip amb aquest nom");return}
+    const f={name,val:$("#f-pv").value,conf:$("#f-pc").value,wr:num($("#f-pw").value),meta:num($("#f-pm").value),
+      ins:parseLines($("#f-pi").value),outs:parseLines($("#f-po").value),pla:$("#f-pp").value.trim()};
+    if(SH.p){
+      const old=SH.p.name;
+      if(old!==name)for(const t of DT())for(const r of t.rounds)if(r.arch===old)r.arch=name; // manté les rondes enllaçades
+      Object.assign(SH.p,f);
+    }else{
+      S.plans.push(Object.assign(f,{id:uid(),deck:S.deck,prio:null}));
+      // si venia d'una ronda amb "Altres", l'enllacem
+      for(const t of DT())for(const r of t.rounds)if(r.arch==="Altres"&&(r.archOther||"").toLowerCase()===name.toLowerCase()){r.arch=name;r.archOther=""}
+    }
+    save();closeSheet();render();toast("Pla guardat");
+  },
+  pdel(){if(!confirm(`Esborrar l'arquetip «${SH.p.name}»? Les rondes contra aquest arquetip el conservaran com a text.`))return;
+    const n=SH.p.name;for(const t of DT())for(const r of t.rounds)if(r.arch===n){r.arch="Altres";r.archOther=n}
+    S.plans=S.plans.filter(x=>x!==SH.p);S.ui.side=null;save();closeSheet();render()},
+  preset(){if(S.deck!=="spy")return;
+    if(!confirm("Restaurar els plans originals de l'Excel? Es perdran els canvis que hagis fet als plans de Spy Combo (els tornejos no es toquen)."))return;
+    const custom=new Set(DP().map(p=>p.name));S.plans=S.plans.filter(p=>p.deck!=="spy").concat(seedPlans());S.ui.side=null;
+    for(const t of DT())for(const r of t.rounds)if(r.arch&&r.arch!=="Altres"&&!planByName(r.arch)&&custom.has(r.arch)){r.archOther=r.arch;r.arch="Altres"}
+    save();render();toast("Plans restaurats")}
+};
+Object.assign(A,CLOUD_ACTIONS);
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-act]");if(!el||el.disabled)return;
+  const f=A[el.dataset.act];if(f){e.preventDefault();f(el.dataset,el,e)}
+});
+
+/* ============ Pantalla encesa ============ */
+let wakeLock=null;
+async function applyWake(notify){
+  if(S.settings.wake&&document.visibilityState==="visible"){
+    if(!("wakeLock" in navigator)){if(notify)toast("Aquest navegador no ho permet");return}
+    try{wakeLock=await navigator.wakeLock.request("screen");if(notify)toast("La pantalla no s'apagarà")}catch(e){if(notify)toast("No s'ha pogut activar")}
+  }else if(wakeLock){wakeLock.release();wakeLock=null;if(notify)toast("Pantalla normal")}
+}
+document.addEventListener("visibilitychange",()=>applyWake(false));
+
+/* ============ Inici ============ */
+render();
+applyWake(false);
+if(S.ui.tab!=="life"||S.ui.t||S.ui.side)arm();
+// En obrir l'app es tria el deck, tret que hi hagi un torneig en curs amb el deck actual (per no molestar entre rondes).
+if(S.casual||!S.deck||!DT().some(t=>!t.closed))showDecks();
+// Núvol: en obrir, en tornar a l'app, en recuperar la connexió i cada 2 minuts.
+if(cloudReady()){
+  setCS(AUTH?(isDirty()?"pend":"ok"):"off");
+  sync();
+  document.addEventListener("visibilitychange",()=>sync());
+  addEventListener("online",()=>sync());
+  addEventListener("offline",()=>{if(AUTH)setCS("offline")});
+  setInterval(()=>{if(document.visibilityState==="visible"&&!SH)sync()},POLL_MS);
+}
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
+  // Quan arriba una versió nova, la pàgina es recarrega sola (les dades ja estan guardades a cada canvi).
+  const hadSW=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadSW&&!reloaded){reloaded=true;location.reload()}});
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(reg=>{
+    reg.update().catch(()=>{});
+    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")reg.update().catch(()=>{})});
+  }).catch(()=>{});
+}
+</script>
+</body>
+</html>
