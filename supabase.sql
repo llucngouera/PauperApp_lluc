@@ -84,3 +84,41 @@ $$;
 
 revoke all on function public.push_state(jsonb, bigint, text) from public, anon;
 grant execute on function public.push_state(jsonb, bigint, text) to authenticated;
+
+-- ============================================================
+-- 5) Partides online (Endstep): una fila per partida, amb el GAME LOG sencer.
+--    Es poden afegir des de l'app (enganxant el log) o des d'un xat de Claude amb el connector de Supabase.
+--    L'app llegeix el log i omple la resta de columnes (deck, rival, resultat...).
+create table if not exists public.online_games (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null default auth.uid() references auth.users on delete cascade,
+  created_at timestamptz not null default now(),   -- quan s'ha desat (els logs no porten data)
+  log        text not null,
+  log_hash   text generated always as (md5(log)) stored,
+  parser     int,            -- versió del lector de l'app que l'ha llegit (null = encara per llegir)
+  me_name    text,           -- el teu nom a Endstep
+  opp_name   text,           -- nom del rival
+  deck       text,           -- 'spy' (Spy Combo) o 'storm' (Cycle Storm)
+  opp_arch   text,           -- arquetip del rival
+  arch_auto  boolean,        -- true = arquetip endevinat per l'app (pot fallar)
+  result     text,           -- 'W' guanyada · 'L' perduda · 'D' empat
+  start      text,           -- 'play' jugant · 'draw' robant
+  mull_me    int,
+  mull_opp   int,
+  turns      int,
+  life_me    int,
+  life_opp   int,
+  my_cards   text[],         -- cartes que has jugat
+  opp_cards  text[],         -- cartes del rival que s'han vist
+  note       text,
+  locked     text[] not null default '{}',  -- camps que has corregit a mà (l'app no els torna a calcular)
+  unique (user_id, log_hash)                -- la mateixa partida no es desa dues vegades
+);
+create index if not exists online_games_user on public.online_games (user_id, created_at);
+
+alter table public.online_games enable row level security;
+drop policy if exists "les meves partides online" on public.online_games;
+create policy "les meves partides online" on public.online_games
+  for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+grant select, insert, update, delete on public.online_games to authenticated;
+revoke all on public.online_games from anon;
