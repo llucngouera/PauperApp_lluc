@@ -124,26 +124,31 @@ input.f:focus,select.f:focus,textarea.f:focus{border-color:var(--ac)}
 .wide .btns{grid-template-columns:1fr 1fr;gap:6px}
 .wide .btns button{height:min(52px,6.6vh);min-height:44px;font-size:19px}
 .wide .btns button.big{font-size:24px}
-.shandle{position:absolute;left:0;top:8px;width:30px;height:40px;border:1px solid var(--s2);border-left:0;border-radius:0 10px 10px 0;background:var(--s1);color:var(--mu);font-size:15px;opacity:.55}
+.shandle{position:absolute;left:0;top:8px;width:30px;height:40px;border:1px solid var(--s2);border-left:0;border-radius:0 10px 10px 0;background:var(--s1);color:var(--mu);font-size:22px;line-height:1;padding:0 0 3px;opacity:.55}
 .spanel{flex:0 0 50%;display:flex;flex-direction:column;gap:6px;min-width:0}
-.sgrid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.15fr 1fr 1fr;gap:6px;flex:1;min-height:0}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1.25fr 1.25fr .8fr;gap:6px;flex:1;min-height:0}
 .ctr{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--s3);border-radius:14px;background:var(--s1);color:var(--tx);padding:0;min-height:0;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer}
-.ctr.storm{grid-column:1/-1}
+/* Storm i Negre (els més usats) en fileres grans; Blanc, Vermell i Incolor petits a sota */
+.ctr.storm{grid-column:1/-1;grid-row:1}.ctr.k{grid-column:1/-1;grid-row:2}
+.ctr.w{grid-row:3;grid-column:1}.ctr.r{grid-row:3;grid-column:2}.ctr.c{grid-row:3;grid-column:3}
+.ctr.w b,.ctr.r b,.ctr.c b{font-size:min(7vw,4.4vh)}
+.ctr.w::before,.ctr.r::before,.ctr.c::before{left:3px;font-size:12px}.ctr.w::after,.ctr.r::after,.ctr.c::after{right:3px;font-size:12px}
+.ctr.w .ico,.ctr.r .ico,.ctr.c .ico{width:15px;height:15px;top:3px;left:3px}.ctr.w .ico svg,.ctr.r .ico svg,.ctr.c .ico svg{width:11px;height:11px}
 .ctr b{font-size:min(10.5vw,6.4vh);line-height:1;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;pointer-events:none}
 .ctr.storm b{font-size:min(12vw,7.4vh)}
-.ctr .cl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);pointer-events:none;display:flex;align-items:center;gap:5px}
 .ctr::before,.ctr::after{position:absolute;top:50%;transform:translateY(-35%);font-size:17px;font-weight:700;color:var(--mu);opacity:.5;pointer-events:none}
 .ctr::before{content:"−";left:7px}.ctr::after{content:"+";right:7px}
-.ctr:not(.storm) .cl{font-size:10px;letter-spacing:.04em}
 .ctr i.mid{position:absolute;top:28%;bottom:10%;left:50%;border-left:1px dashed rgba(255,255,255,.09);pointer-events:none}
 .ctr.fu{box-shadow:inset -26px 0 18px -14px rgba(134,176,124,.5)}.ctr.fd{box-shadow:inset 26px 0 18px -14px rgba(208,113,107,.5)}
-.pip{display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35)}
-.ctr.w{background:#1c1b16;border-color:#5d5847}.ctr.w .pip{background:#ece6cf}
-.ctr.r{background:#22120f;border-color:#6b2e24}.ctr.r .pip{background:#d0533b}
-.ctr.k{background:#000;border-color:#3a3d3a}.ctr.k .pip{background:#151515;border-color:#9a9a90}
-.ctr.c{background:#161716;border-color:#4a4d4a}.ctr.c .pip{background:#a9aaa4}
-.cb2{display:grid;grid-template-columns:1.4fr 1fr;gap:5px}
-.cb2 button{min-height:40px;border-radius:10px;border:1px solid var(--s3);background:none;font-size:13px;font-weight:700;color:var(--mu)}
+.ico{position:absolute;top:5px;left:6px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+.ico svg{width:14px;height:14px}
+.ctr.storm{background:#151a22;border-color:#4f6684}.ctr.storm .ico{background:#9fb6d6;color:#15202e}
+.ctr.w{background:#2b281c;border-color:#9a916d}.ctr.w .ico{background:#f2ecd2;color:#4a4330}
+.ctr.r{background:#3a150f;border-color:#b2432f}.ctr.r .ico{background:#e2694f;color:#3a0f08}
+.ctr.k{background:#000;border-color:#6a6a6a}.ctr.k .ico{background:#c9c2bb;color:#111}
+.ctr.c{background:#232423;border-color:#7a7c77}.ctr.c .ico{background:#cfcfca;color:#3a3b38}
+.cb2{display:grid;grid-template-columns:1.3fr 1fr;gap:5px}
+.cb2 button{min-height:32px;border-radius:9px;border:1px solid var(--s3);background:none;font-size:12px;font-weight:650;color:var(--mu)}
 .cb2 button:active{background:var(--s3)}
 .lifebar{display:grid;grid-template-columns:1fr 1fr 1.6fr .55fr;gap:6px;padding:8px;border-top:1px solid var(--s2);border-bottom:1px solid var(--s2)}
 .lifebar button{min-height:50px;border-radius:var(--r);border:1px solid var(--s3);background:none;font-size:14px;font-weight:650;padding:0 4px;font-variant-numeric:tabular-nums}
@@ -328,7 +333,7 @@ const VALS=["Favorable","Parell","Desfavorable","Sense dades"];
 const CONFS=["Alta","Mitjana","Baixa"];
 const PHASES={swiss:"Suís",top8:"Top 8",top4:"Top 4",final:"Final"};
 const START_LIFE=20, MERGE_MS=2500;
-const APP_VERSION=20; // ha de coincidir amb el número de sw.js
+const APP_VERSION=22; // ha de coincidir amb el número de sw.js
 
 /* ============ Utilitats ============ */
 const $=s=>document.querySelector(s);
@@ -745,9 +750,17 @@ const timerLbl=()=>{const L=LIFE(),n=(L.mg||[]).length;if(!L.t0)return "▶ Inic
   const c=fmtClock((Date.now()-L.t0)/1000);return n?`■ P${n+1} · ${c}`:`■ Fi · ${c}`};
 // Comptadors de Cycle Storm: toca la meitat dreta per sumar i l'esquerra per restar.
 const STORM_CTRS=[["s","Storm","storm"],["w","Blanc","w"],["r","Vermell","r"],["b","Negre","k"],["c","Incolor","c"]];
+// Icones pròpies (llamp, sol, flama, calavera, rombe) dins d'un cercle del color
+const STORM_ICO={
+  s:'<svg viewBox="0 0 16 16"><path fill="currentColor" d="M9.6 1 3.5 9h3.7L5.9 15 12.5 6.6H8.7z"/></svg>',
+  w:'<svg viewBox="0 0 16 16"><g fill="currentColor"><circle cx="8" cy="8" r="3.1"/><path d="M8 .8l1 2.6H7zM8 15.2l-1-2.6h2zM.8 8l2.6-1v2zM15.2 8l-2.6 1V7zM2.9 2.9l2.5 1.1-1.4 1.4zM13.1 13.1l-2.5-1.1 1.4-1.4zM13.1 2.9 12 5.4 10.6 4zM2.9 13.1 4 10.6 5.4 12z"/></g></svg>',
+  r:'<svg viewBox="0 0 16 16"><path fill="currentColor" d="M8.4 1c.4 2.4-1.4 3.4-2.6 5C4.6 7.6 4 8.8 4 10.2 4 12.9 5.8 15 8 15s4-2 4-4.7c0-1.6-.7-2.7-1.4-3.6-.2 1-.7 1.8-1.5 2.2.4-2.8-.3-5.4-.7-7.9z"/></svg>',
+  b:'<svg viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M8 1.5c-3.3 0-5.5 2.3-5.5 5.3 0 1.8.8 3 1.9 3.8V13c0 .8.6 1.4 1.4 1.4h4.4c.8 0 1.4-.6 1.4-1.4v-2.4c1.1-.8 1.9-2 1.9-3.8 0-3-2.2-5.3-5.5-5.3zM5.7 6.4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm4.6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM8 9.6l-.9 1.6h1.8z"/></svg>',
+  c:'<svg viewBox="0 0 16 16"><path fill="currentColor" d="M8 1.2 14 8l-6 6.8L2 8z"/></svg>'
+};
 const stormPanelH=st=>`<div class="spanel"><div class="sgrid">
-  ${STORM_CTRS.map(([k,l,cls])=>`<div class="ctr ${cls}" data-act="ctr" data-k="${k}" role="button" aria-label="${l}"><i class="mid"></i>
-    <span class="cl">${k==="s"?"":'<i class="pip"></i>'}${l}</span><b id="n-s${k}">${st[k]||0}</b></div>`).join("")}
+  ${STORM_CTRS.map(([k,l,cls])=>`<div class="ctr ${cls}" data-act="ctr" data-k="${k}" role="button" aria-label="${l}: toca a l'esquerra per restar i a la dreta per sumar"><i class="mid"></i>
+    <span class="ico">${STORM_ICO[k]}</span><b id="n-s${k}">${st[k]||0}</b></div>`).join("")}
   </div>
   <div class="cb2"><button data-act="stormturn">↺ Nou torn</button><button data-act="stormclose">Amagar</button></div>
  </div>`;function lifeH(){
@@ -761,7 +774,7 @@ const stormPanelH=st=>`<div class="spanel"><div class="sgrid">
     <div class="tzh">mantén premut: ±5</div>
     <div class="delta" id="d-${w}"></div>
     </div>
-    ${w==="me"&&stormOK?(wide?stormPanelH(st):`<button class="shandle" data-act="stormopen" aria-label="Més comptadors">◫</button>`):""}
+    ${w==="me"&&stormOK?(wide?stormPanelH(st):`<button class="shandle" data-act="stormopen" aria-label="Més comptadors">›</button>`):""}
    </section>`};
   return `<div class="life ${S.settings.rotate?"rot":""}">
     ${half("opp",c&&c.r.opp?c.r.opp:"Rival")}
@@ -1493,7 +1506,7 @@ const A={
     el.classList.remove("fu","fd");void el.offsetWidth;el.classList.add(up?"fu":"fd");
     clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("fu","fd"),220);
   },
-  stormturn(){const st=LIFE().storm;if(!st)return;for(const [k] of STORM_CTRS){st[k]=0;const n=$("#n-s"+k);if(n)n.textContent=0}save();toast("Comptadors a 0")},
+  stormturn(){const st=LIFE().storm;if(!st)return;for(const [k] of STORM_CTRS){st[k]=0;const n=$("#n-s"+k);if(n)n.textContent=0}save()},
   lifereset(){
     const L=LIFE();
     if(S.casual){ // en Casual només tornen les vides a 20: el temps i el marcador del matx continuen
