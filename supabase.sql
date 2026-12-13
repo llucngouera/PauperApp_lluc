@@ -116,6 +116,11 @@ create table if not exists public.online_games (
 );
 create index if not exists online_games_user on public.online_games (user_id, created_at);
 
+-- Enfrontament (Bo3) d'Endstep: les omple l'extensió de Chrome (null = partida enganxada a mà).
+alter table public.online_games add column if not exists match_id  text;  -- id de l'enfrontament a Endstep
+alter table public.online_games add column if not exists game_no   int;   -- joc 1, 2 o 3
+alter table public.online_games add column if not exists match_res text;  -- resultat del matx segons Endstep: W, L o D
+
 alter table public.online_games enable row level security;
 drop policy if exists "les meves partides online" on public.online_games;
 create policy "les meves partides online" on public.online_games
