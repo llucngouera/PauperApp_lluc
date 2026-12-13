@@ -126,14 +126,14 @@ input.f:focus,select.f:focus,textarea.f:focus{border-color:var(--ac)}
 .wide .btns button.big{font-size:24px}
 .shandle{position:absolute;left:0;top:8px;width:30px;height:40px;border:1px solid var(--s2);border-left:0;border-radius:0 10px 10px 0;background:var(--s1);color:var(--mu);font-size:22px;line-height:1;padding:0 0 3px;opacity:.55}
 .spanel{flex:0 0 50%;display:flex;flex-direction:column;gap:6px;min-width:0}
-.sgrid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1.25fr 1.25fr .8fr;gap:6px;flex:1;min-height:0}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.2fr 1.2fr .9fr;gap:6px;flex:1;min-height:0}
 .ctr{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--s3);border-radius:14px;background:var(--s1);color:var(--tx);padding:0;min-height:0;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer}
-/* Storm i Negre (els més usats) en fileres grans; Blanc, Vermell i Incolor petits a sota */
+/* Storm i Negre (els més usats) en fileres grans; Vermell i Incolor més petits a sota */
 .ctr.storm{grid-column:1/-1;grid-row:1}.ctr.k{grid-column:1/-1;grid-row:2}
-.ctr.w{grid-row:3;grid-column:1}.ctr.r{grid-row:3;grid-column:2}.ctr.c{grid-row:3;grid-column:3}
-.ctr.w b,.ctr.r b,.ctr.c b{font-size:min(7vw,4.4vh)}
-.ctr.w::before,.ctr.r::before,.ctr.c::before{left:3px;font-size:12px}.ctr.w::after,.ctr.r::after,.ctr.c::after{right:3px;font-size:12px}
-.ctr.w .ico,.ctr.r .ico,.ctr.c .ico{width:15px;height:15px;top:3px;left:3px}.ctr.w .ico svg,.ctr.r .ico svg,.ctr.c .ico svg{width:11px;height:11px}
+.ctr.r{grid-row:3;grid-column:1}.ctr.c{grid-row:3;grid-column:2}
+.ctr.r b,.ctr.c b{font-size:min(9vw,5.4vh)}
+.ctr.r::before,.ctr.c::before{left:5px;font-size:14px}.ctr.r::after,.ctr.c::after{right:5px;font-size:14px}
+.ctr.r .ico,.ctr.c .ico{width:17px;height:17px;top:4px;left:4px}.ctr.r .ico svg,.ctr.c .ico svg{width:12px;height:12px}
 .ctr b{font-size:min(10.5vw,6.4vh);line-height:1;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;pointer-events:none}
 .ctr.storm b{font-size:min(12vw,7.4vh)}
 .ctr::before,.ctr::after{position:absolute;top:50%;transform:translateY(-35%);font-size:17px;font-weight:700;color:var(--mu);opacity:.5;pointer-events:none}
@@ -333,7 +333,7 @@ const VALS=["Favorable","Parell","Desfavorable","Sense dades"];
 const CONFS=["Alta","Mitjana","Baixa"];
 const PHASES={swiss:"Suís",top8:"Top 8",top4:"Top 4",final:"Final"};
 const START_LIFE=20, MERGE_MS=2500;
-const APP_VERSION=22; // ha de coincidir amb el número de sw.js
+const APP_VERSION=23; // ha de coincidir amb el número de sw.js
 
 /* ============ Utilitats ============ */
 const $=s=>document.querySelector(s);
@@ -749,7 +749,7 @@ const LIFE=()=>S.casual?S.casualLife:S.life;
 const timerLbl=()=>{const L=LIFE(),n=(L.mg||[]).length;if(!L.t0)return "▶ Inici partida";
   const c=fmtClock((Date.now()-L.t0)/1000);return n?`■ P${n+1} · ${c}`:`■ Fi · ${c}`};
 // Comptadors de Cycle Storm: toca la meitat dreta per sumar i l'esquerra per restar.
-const STORM_CTRS=[["s","Storm","storm"],["w","Blanc","w"],["r","Vermell","r"],["b","Negre","k"],["c","Incolor","c"]];
+const STORM_CTRS=[["s","Storm","storm"],["r","Vermell","r"],["b","Negre","k"],["c","Incolor","c"]];
 // Icones pròpies (llamp, sol, flama, calavera, rombe) dins d'un cercle del color
 const STORM_ICO={
   s:'<svg viewBox="0 0 16 16"><path fill="currentColor" d="M9.6 1 3.5 9h3.7L5.9 15 12.5 6.6H8.7z"/></svg>',
