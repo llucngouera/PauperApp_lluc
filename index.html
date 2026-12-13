@@ -106,6 +106,35 @@ input.f:focus,select.f:focus,textarea.f:focus{border-color:var(--ac)}
 .btns button{height:min(78px,10.5vh);min-height:54px;border-radius:14px;border:1px solid var(--s3);background:none;font-size:21px;font-weight:700;color:var(--mu)}
 .btns button.big{background:var(--s1);font-size:30px;color:var(--tx)}
 .btns button:active{background:var(--s3)}
+/* panell de Cycle Storm (manà negre i storm) */
+.lifecol{display:flex;flex-direction:column;align-items:center;width:100%;min-width:0}
+.half.wide{flex-direction:row;align-items:stretch;gap:8px;padding:8px}
+.wide .lifecol{flex:1;justify-content:center}
+.wide .num{font-size:min(17vw,12vh);margin:0 0 6px}
+.wide .btns{grid-template-columns:1fr 1fr;gap:6px}
+.wide .btns button{height:min(52px,6.6vh);min-height:44px;font-size:19px}
+.wide .btns button.big{font-size:24px}
+.shandle{position:absolute;left:0;top:8px;width:30px;height:40px;border:1px solid var(--s2);border-left:0;border-radius:0 10px 10px 0;background:var(--s1);color:var(--mu);font-size:15px;opacity:.55}
+.spanel{flex:0 0 50%;display:flex;flex-direction:column;gap:6px;min-width:0}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.15fr 1fr 1fr;gap:6px;flex:1;min-height:0}
+.ctr{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--s3);border-radius:14px;background:var(--s1);color:var(--tx);padding:0;min-height:0;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer}
+.ctr.storm{grid-column:1/-1}
+.ctr b{font-size:min(10.5vw,6.4vh);line-height:1;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;pointer-events:none}
+.ctr.storm b{font-size:min(12vw,7.4vh)}
+.ctr .cl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);pointer-events:none;display:flex;align-items:center;gap:5px}
+.ctr::before,.ctr::after{position:absolute;right:7px;font-size:13px;font-weight:700;color:var(--mu);opacity:.55;pointer-events:none}
+.ctr.storm::before{content:"+";top:3px}.ctr.storm::after{content:"−";bottom:3px}
+.ctr:not(.storm) .cl{font-size:10px;letter-spacing:.04em}
+.ctr i.mid{position:absolute;left:10%;right:10%;top:50%;border-top:1px dashed rgba(255,255,255,.09);pointer-events:none}
+.ctr.fu{box-shadow:inset 0 22px 18px -14px rgba(134,176,124,.45)}.ctr.fd{box-shadow:inset 0 -22px 18px -14px rgba(208,113,107,.45)}
+.pip{display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35)}
+.ctr.w{background:#1c1b16;border-color:#5d5847}.ctr.w .pip{background:#ece6cf}
+.ctr.r{background:#22120f;border-color:#6b2e24}.ctr.r .pip{background:#d0533b}
+.ctr.k{background:#000;border-color:#3a3d3a}.ctr.k .pip{background:#151515;border-color:#9a9a90}
+.ctr.c{background:#161716;border-color:#4a4d4a}.ctr.c .pip{background:#a9aaa4}
+.cb2{display:grid;grid-template-columns:1.4fr 1fr;gap:5px}
+.cb2 button{min-height:40px;border-radius:10px;border:1px solid var(--s3);background:none;font-size:13px;font-weight:700;color:var(--mu)}
+.cb2 button:active{background:var(--s3)}
 .lifebar{display:grid;grid-template-columns:1fr 1fr 1.6fr .55fr;gap:6px;padding:8px;border-top:1px solid var(--s2);border-bottom:1px solid var(--s2)}
 .lifebar button{min-height:50px;border-radius:var(--r);border:1px solid var(--s3);background:none;font-size:14px;font-weight:650;padding:0 4px;font-variant-numeric:tabular-nums}
 .lifebar button.pri{background:var(--ac);border-color:var(--ac);color:var(--bg)}
@@ -289,7 +318,7 @@ const VALS=["Favorable","Parell","Desfavorable","Sense dades"];
 const CONFS=["Alta","Mitjana","Baixa"];
 const PHASES={swiss:"Suís",top8:"Top 8",top4:"Top 4",final:"Final"};
 const START_LIFE=20, MERGE_MS=2500;
-const APP_VERSION=17; // ha de coincidir amb el número de sw.js
+const APP_VERSION=19; // ha de coincidir amb el número de sw.js
 
 /* ============ Utilitats ============ */
 const $=s=>document.querySelector(s);
@@ -315,7 +344,8 @@ function stubPlans(deck,deckName){
   names.push({name:deckName+" (mirall)",meta:null});
   return names.map(x=>({id:uid(),deck,name:x.name,meta:x.meta,wr:null,val:"Sense dades",prio:null,conf:"Baixa",ins:[],outs:[],pla:""}));
 }
-function newLife(){return {me:START_LIFE,opp:START_LIFE,log:[],start:Date.now(),t0:null}}
+function newLife(){return {me:START_LIFE,opp:START_LIFE,log:[],start:Date.now(),t0:null,gs:null,mg:[],storm:{open:false,s:0,w:0,r:0,b:0,c:0}}}
+// t0 = inici del cronòmetre (en Casual, de tot el matx) · gs = inici de la partida actual · mg = partides acabades del matx (Casual)
 function fresh(){return {v:2,seed:SEED_VER,decks:clone(DECKS0),deck:null,plans:seedPlans().concat(stubPlans("storm","Cycle Storm")),tournaments:[],loose:[],active:null,life:newLife(),
   settings:{rotate:false,wake:false},ui:{tab:"life",t:null,r:null,side:null,stScope:"all"},backup:{ts:null,sig:null},
   casual:false,casualLife:newLife()}}
@@ -701,11 +731,22 @@ function storeInfo(){
 /* ---------- Comptador de vides ---------- */
 // En mode Casual les vides van a part i no es guarda cap partida.
 const LIFE=()=>S.casual?S.casualLife:S.life;
-const timerLbl=()=>{const t0=LIFE().t0;return t0?`■ Fi · ${fmtClock((Date.now()-t0)/1000)}`:"▶ Inici partida"};
-function lifeH(){
-  const L=LIFE(),c=activeCtx();
-  const half=(w,label)=>`<section class="half ${w}">
-    <div class="hl">${h(label)}</div>
+const timerLbl=()=>{const L=LIFE(),n=(L.mg||[]).length;if(!L.t0)return "▶ Inici partida";
+  const c=fmtClock((Date.now()-L.t0)/1000);return S.casual&&n?`■ P${n+1} · ${c}`:`■ Fi · ${c}`};
+// Comptadors de Cycle Storm: toca la meitat de dalt per sumar i la de baix per restar.
+const STORM_CTRS=[["s","Storm","storm"],["w","Blanc","w"],["r","Vermell","r"],["b","Negre","k"],["c","Incolor","c"]];
+const stormPanelH=st=>`<div class="spanel"><div class="sgrid">
+  ${STORM_CTRS.map(([k,l,cls])=>`<div class="ctr ${cls}" data-act="ctr" data-k="${k}" role="button" aria-label="${l}"><i class="mid"></i>
+    <span class="cl">${k==="s"?"":'<i class="pip"></i>'}${l}</span><b id="n-s${k}">${st[k]||0}</b></div>`).join("")}
+  </div>
+  <div class="cb2"><button data-act="stormturn">↺ Nou torn</button><button data-act="stormclose">Amagar</button></div>
+ </div>`;function lifeH(){
+  const L=LIFE(),c=activeCtx(),st=L.storm||{};
+  const stormOK=!S.casual&&S.deck==="storm"; // només amb Cycle Storm, i amagat fins que l'obres
+  const mg=L.mg||[],wins=w=>mg.filter(g=>g.res===(w==="me"?"W":"L")).length;
+  const half=(w,label)=>{const wide=w==="me"&&stormOK&&st.open;
+   return `<section class="half ${w} ${wide?"wide":""}"><div class="lifecol">
+    <div class="hl">${h(S.casual&&mg.length?label+" · "+wins(w):label)}</div>
     <div class="num ${L[w]<=0?"dead":""}" id="n-${w}">${L[w]}</div>
     <div class="delta" id="d-${w}"></div>
     <div class="btns">
@@ -713,7 +754,9 @@ function lifeH(){
       <button class="big" data-act="life" data-w="${w}" data-d="-1">−1</button>
       <button class="big" data-act="life" data-w="${w}" data-d="1">+1</button>
       <button data-act="life" data-w="${w}" data-d="5">+5</button>
-    </div></section>`;
+    </div></div>
+    ${w==="me"&&stormOK?(wide?stormPanelH(st):`<button class="shandle" data-act="stormopen" aria-label="Més comptadors">◫</button>`):""}
+   </section>`};
   return `<div class="life ${S.settings.rotate?"rot":""}">
     ${half("opp",c&&c.r.opp?c.r.opp:"Rival")}
     <div class="lifebar">
@@ -742,6 +785,7 @@ setInterval(()=>{const tb=$("#b-timer");if(tb&&LIFE().t0)tb.textContent=timerLbl
 function changeLife(w,d){
   const L=LIFE(),now=Date.now(),last=L.log[L.log.length-1];
   if(!L.t0)L.t0=now; // si t'oblides de prémer «Inici», el cronòmetre arrenca amb el primer canvi de vida
+  if(!L.gs)L.gs=L.t0;
   if(last&&last.w===w&&now-last.t<MERGE_MS){last.d+=d;last.t=now;if(last.d===0)L.log.pop()}
   else L.log.push({w,d,t:now});
   L[w]+=d;save();updLife(w);
@@ -757,7 +801,18 @@ function histH(){
    <div class="pr"><span><i></i>${START_LIFE}<i></i></span><span><i></i>${START_LIFE}<i></i></span></div>${rows}</div>
    <div class="row" style="margin-top:16px"><button class="btn" data-act="undo" ${L.log.length?"":"disabled"}>↶ Desfer l'últim</button><button class="btn" data-act="close">Tancar</button></div>`;
 }
-const histMount=()=>{$("#pane").scrollTop=1e6}; // l'últim canvi és a baix, com en un bloc de paper
+const histMount=()=>{$("#pane").scrollTop=1e6};
+function casualEndH(){
+  const L=S.casualLife,now=Date.now(),n=(L.mg||[]).length+1;
+  const gd=fmtClock((now-(L.gs||L.t0))/1000),tot=fmtClock((now-L.t0)/1000);
+  return `<h3>Partida ${n}</h3><p class="mu sm" style="margin-top:-6px">Aquesta partida: ${gd}${n>1?` · Temps del matx: ${tot}`:""}</p>
+   <label class="l">Qui l'ha guanyada? <span class="mu">(opcional)</span></label>${segH("res",[["W","Jo","W"],["L","Rival","L"]],null)}
+   <div class="stack" style="margin-top:18px">
+    <button class="btn pri" data-act="cnext">Partida següent · el temps continua</button>
+    <button class="btn" data-act="cend">Acabar ${n>1?"el matx":"la partida"} i aturar el temps</button>
+    <button class="btn ghost" data-act="close">Continuar jugant</button></div>
+   <p class="mu sm" style="margin-top:10px">Mode Casual: no es guarda res.</p>`;
+} // l'últim canvi és a baix, com en un bloc de paper
 
 /* ---------- Formulari de partida (des del comptador o des de la ronda) ---------- */
 function suggestStart(r){
@@ -1369,18 +1424,47 @@ const A={
   hist(){openSheet(histH(),{kind:"hist",mount:histMount})},
   timer(){
     const L=LIFE();
-    if(!L.t0){L.t0=Date.now();save();updLife();return}
+    if(!L.t0){L.t0=L.gs=Date.now();save();updLife();return}
     if(!S.casual){openGameForm("life");return}
-    // Casual: s'acaba la partida sense guardar res; només s'ensenya quant ha durat
-    const dur=fmtClock((Date.now()-L.t0)/1000);
-    if(!confirm(`Acabar la partida? Ha durat ${dur}.\n\nLes vides tornaran a 20 i no es guardarà res.`))return;
-    S.casualLife=newLife();save();render();toast(`Partida acabada · ${dur}`);
+    // Casual: no es guarda res. Es pot passar a la partida següent sense aturar el temps (millor de 3).
+    openSheet(casualEndH(),{kind:"cend",vals:{res:null}});
   },
+  cnext(){
+    const L=S.casualLife,now=Date.now();
+    (L.mg=L.mg||[]).push({res:SH.vals.res||null,dur:now-(L.gs||L.t0)});
+    L.me=L.opp=START_LIFE;L.log=[];L.gs=now;
+    save();closeSheet();render();toast(`Partida ${L.mg.length+1} · el temps continua`);
+  },
+  cend(){
+    const L=S.casualLife,now=Date.now(),gs=(L.mg||[]).concat([{res:SH.vals.res||null,dur:now-(L.gs||L.t0)}]);
+    const w=gs.filter(g=>g.res==="W").length,l=gs.filter(g=>g.res==="L").length,tot=fmtClock((now-L.t0)/1000);
+    S.casualLife=newLife();save();closeSheet();render();
+    openSheet(`<h3>${gs.length>1?"Matx acabat":"Partida acabada"}</h3>
+     ${gs.length>1&&(w||l)?`<div class="score" style="margin:4px 0 6px">${w}-${l}</div>`:""}
+     <p style="margin:0 0 10px">Temps total: <b>${tot}</b></p>
+     ${gs.length>1?gs.map((g,i)=>`<p class="sm" style="margin:4px 0">Partida ${i+1} · ${fmtClock(g.dur/1000)}${g.res?" · "+(g.res==="W"?"guanyada":"perduda"):""}</p>`).join(""):""}
+     <p class="mu sm" style="margin-top:12px">Mode Casual: no s'ha guardat res.</p>
+     <button class="btn" data-act="close" style="margin-top:8px">D'acord</button>`,{kind:"csum"});
+  },
+  stormopen(){const L=LIFE();L.storm=Object.assign({s:0,w:0,r:0,b:0,c:0},L.storm,{open:true});save();render()},
+  stormclose(){const L=LIFE();if(L.storm)L.storm.open=false;save();render()},
+  ctr(d,el,e){
+    const st=LIFE().storm;if(!st)return;
+    const rc=el.getBoundingClientRect(),up=(e&&e.clientY!=null?e.clientY:rc.top)<rc.top+rc.height/2;
+    st[d.k]=Math.max(0,(st[d.k]||0)+(up?1:-1));save();
+    const n=$("#n-s"+d.k);if(n)n.textContent=st[d.k];
+    el.classList.remove("fu","fd");void el.offsetWidth;el.classList.add(up?"fu":"fd");
+    clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("fu","fd"),220);
+  },
+  stormturn(){const st=LIFE().storm;if(!st)return;for(const [k] of STORM_CTRS){st[k]=0;const n=$("#n-s"+k);if(n)n.textContent=0}save();toast("Comptadors a 0")},
   lifereset(){
     const L=LIFE();
-    if((L.log.length||L.t0)&&!confirm(S.casual?"Començar una partida nova? Les vides tornaran a 20.":"Descartar aquesta partida sense guardar-la?"))return;
-    if(S.casual)S.casualLife=newLife();else S.life=newLife();
-    save();closeSheet();render();toast(S.casual?"Partida nova":"Partida descartada")},
+    if(S.casual){ // en Casual només tornen les vides a 20: el temps i el marcador del matx continuen
+      if(L.log.length&&!confirm("Tornar les vides a 20? El temps continua."))return;
+      L.me=L.opp=START_LIFE;L.log=[];save();closeSheet();render();toast("Vides a 20 · el temps continua");return}
+    if((L.log.length||L.t0)&&!confirm("Descartar aquesta partida sense guardar-la?"))return;
+    S.life=newLife();
+    save();closeSheet();render();toast("Partida descartada")},
   lifemenu(){
     const c=activeCtx(),p=c&&planFor(c.r);
     openSheet(`<h3>Opcions</h3><div class="stack">
@@ -1388,7 +1472,7 @@ const A={
       ${c?`<button class="btn" data-act="goround">Anar a ${rlLong(c.r).toLowerCase()==="final"?"la final":rlLong(c.r)}</button>`:""}
       <button class="btn" data-act="rotate">${S.settings.rotate?"✓ ":""}Girar el marcador del rival</button>
       <button class="btn" data-act="wake">${S.settings.wake?"✓ ":""}Mantenir la pantalla encesa</button>
-      <button class="btn ghost dng" data-act="lifereset">${S.casual?"Tornar les vides a 20":"Descartar la partida sense guardar"}</button>
+      <button class="btn ghost dng" data-act="lifereset">${S.casual?"Tornar les vides a 20 (el temps continua)":"Descartar la partida sense guardar"}</button>
       <button class="btn ghost" data-act="close">Tancar</button></div>`,{kind:"menu"})},
   rotate(){S.settings.rotate=!S.settings.rotate;save();closeSheet();render()},
   wake(){S.settings.wake=!S.settings.wake;save();closeSheet();applyWake(true)},
