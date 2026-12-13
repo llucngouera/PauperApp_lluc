@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Pauper · Desar partides d'Endstep",
+  "version": "1.1.0",
+  "description": "Quan acabes un enfrontament a Endstep et pregunta si vols desar les partides a la teva app Pauper (Supabase).",
+  "permissions": ["storage"],
+  "host_permissions": ["https://kevnujyuriwiswotsdcx.supabase.co/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    { "matches": ["https://endstep.cc/*"], "js": ["content.js"], "run_at": "document_idle" },
+    { "matches": ["https://endstep.cc/*"], "js": ["main.js"], "run_at": "document_idle", "world": "MAIN" }
+  ],
+  "options_page": "options.html",
+  "action": { "default_title": "Pauper · Endstep", "default_popup": "options.html" }
+}

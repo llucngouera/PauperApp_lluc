@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<title>Pauper · Endstep</title>
+<style>
+  body{font:14px/1.45 system-ui,sans-serif;margin:0;padding:18px;width:320px;color:#1d1f24;background:#fafafa}
+  h1{font-size:17px;margin:0 0 6px}
+  input{box-sizing:border-box;width:100%;font:inherit;padding:7px 9px;border:1px solid #ccc;border-radius:8px;margin-bottom:8px;background:#fff}
+  button{font:inherit;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;background:#4f8cff;color:#fff}
+  button.g{background:#e4e5e8;color:#222}
+  .mu{color:#666;font-size:12.5px}.msg{min-height:1.2em;font-size:13px;margin-top:6px}
+  .err{color:#c0392b}.ok{color:#1e8e3e}
+</style>
+</head>
+<body>
+<h1>Pauper · partides d'Endstep</h1>
+<p class="mu">Quan acabis un enfrontament a endstep.cc et preguntaré si vols desar les partides.</p>
+
+<div id="in" hidden>
+  <p>Connectat a l'app com a <b id="who"></b></p>
+  <button class="g" id="logout">Tancar sessió</button>
+</div>
+<form id="login" hidden>
+  <input id="email" type="email" placeholder="Correu" autocomplete="username" required>
+  <input id="pass" type="password" placeholder="Contrasenya" autocomplete="current-password" required>
+  <button>Iniciar sessió</button>
+  <p class="mu">El mateix correu i contrasenya que fas servir a l'app Pauper. La contrasenya no es guarda.</p>
+</form>
+<div class="msg" id="m1"></div>
+
+<script src="options.js"></script>
+</body>
+</html>
