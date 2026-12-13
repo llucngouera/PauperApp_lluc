@@ -97,9 +97,17 @@ input.f:focus,select.f:focus,textarea.f:focus{border-color:var(--ac)}
 .half{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 12px;min-height:0}
 .life.rot .half.opp{transform:rotate(180deg)}
 .hl{font-size:13px;font-weight:650;color:var(--mu);letter-spacing:.09em;text-transform:uppercase;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.num{font-size:min(28vw,20vh);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em;margin:2px 0 8px}
+.num{font-size:min(34vw,23vh);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em;margin:2px 0 4px;text-align:center;min-width:0}
+/* vides: toca a l'esquerra per restar i a la dreta per sumar; mantén premut per ±5 */
+.tz{position:relative;flex:1;align-self:stretch;justify-content:center;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;border-radius:16px;transition:background .25s}
+.tzrow{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:520px;pointer-events:none}
+.sg{flex:0 0 22%;text-align:center;font-size:min(15vw,9vh);font-weight:300;line-height:1;color:var(--s3)}
+.tzh{font-size:12px;color:var(--mu);opacity:.55;pointer-events:none}
+.tz .hl{pointer-events:none}
+.tz.fl-l{background:linear-gradient(90deg,rgba(208,113,107,.2),transparent 60%);transition:none}
+.tz.fl-r{background:linear-gradient(270deg,rgba(134,176,124,.2),transparent 60%);transition:none}
 .num.dead{color:var(--rd)}
-.delta{position:absolute;top:10px;right:16px;font-size:26px;font-weight:800;opacity:0;transition:opacity .4s}
+.delta{position:absolute;top:6px;right:12px;pointer-events:none;font-size:26px;font-weight:800;opacity:0;transition:opacity .4s}
 .delta.show{opacity:1}
 .delta.neg{color:var(--rd)}.delta.pos{color:var(--gr)}
 .btns{display:grid;grid-template-columns:1fr 1.4fr 1.4fr 1fr;gap:8px;width:100%;max-width:520px}
@@ -110,7 +118,9 @@ input.f:focus,select.f:focus,textarea.f:focus{border-color:var(--ac)}
 .lifecol{display:flex;flex-direction:column;align-items:center;width:100%;min-width:0}
 .half.wide{flex-direction:row;align-items:stretch;gap:8px;padding:8px}
 .wide .lifecol{flex:1;justify-content:center}
-.wide .num{font-size:min(17vw,12vh);margin:0 0 6px}
+.wide .num{font-size:min(21vw,14vh);margin:0 0 4px}
+.wide .sg{flex-basis:20%;font-size:min(9vw,5.5vh)}
+.wide .tzh{font-size:11px}
 .wide .btns{grid-template-columns:1fr 1fr;gap:6px}
 .wide .btns button{height:min(52px,6.6vh);min-height:44px;font-size:19px}
 .wide .btns button.big{font-size:24px}
@@ -122,11 +132,11 @@ input.f:focus,select.f:focus,textarea.f:focus{border-color:var(--ac)}
 .ctr b{font-size:min(10.5vw,6.4vh);line-height:1;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;pointer-events:none}
 .ctr.storm b{font-size:min(12vw,7.4vh)}
 .ctr .cl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);pointer-events:none;display:flex;align-items:center;gap:5px}
-.ctr::before,.ctr::after{position:absolute;right:7px;font-size:13px;font-weight:700;color:var(--mu);opacity:.55;pointer-events:none}
-.ctr.storm::before{content:"+";top:3px}.ctr.storm::after{content:"−";bottom:3px}
+.ctr::before,.ctr::after{position:absolute;top:50%;transform:translateY(-35%);font-size:17px;font-weight:700;color:var(--mu);opacity:.5;pointer-events:none}
+.ctr::before{content:"−";left:7px}.ctr::after{content:"+";right:7px}
 .ctr:not(.storm) .cl{font-size:10px;letter-spacing:.04em}
-.ctr i.mid{position:absolute;left:10%;right:10%;top:50%;border-top:1px dashed rgba(255,255,255,.09);pointer-events:none}
-.ctr.fu{box-shadow:inset 0 22px 18px -14px rgba(134,176,124,.45)}.ctr.fd{box-shadow:inset 0 -22px 18px -14px rgba(208,113,107,.45)}
+.ctr i.mid{position:absolute;top:28%;bottom:10%;left:50%;border-left:1px dashed rgba(255,255,255,.09);pointer-events:none}
+.ctr.fu{box-shadow:inset -26px 0 18px -14px rgba(134,176,124,.5)}.ctr.fd{box-shadow:inset 26px 0 18px -14px rgba(208,113,107,.5)}
 .pip{display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35)}
 .ctr.w{background:#1c1b16;border-color:#5d5847}.ctr.w .pip{background:#ece6cf}
 .ctr.r{background:#22120f;border-color:#6b2e24}.ctr.r .pip{background:#d0533b}
@@ -318,7 +328,7 @@ const VALS=["Favorable","Parell","Desfavorable","Sense dades"];
 const CONFS=["Alta","Mitjana","Baixa"];
 const PHASES={swiss:"Suís",top8:"Top 8",top4:"Top 4",final:"Final"};
 const START_LIFE=20, MERGE_MS=2500;
-const APP_VERSION=19; // ha de coincidir amb el número de sw.js
+const APP_VERSION=20; // ha de coincidir amb el número de sw.js
 
 /* ============ Utilitats ============ */
 const $=s=>document.querySelector(s);
@@ -344,7 +354,7 @@ function stubPlans(deck,deckName){
   names.push({name:deckName+" (mirall)",meta:null});
   return names.map(x=>({id:uid(),deck,name:x.name,meta:x.meta,wr:null,val:"Sense dades",prio:null,conf:"Baixa",ins:[],outs:[],pla:""}));
 }
-function newLife(){return {me:START_LIFE,opp:START_LIFE,log:[],start:Date.now(),t0:null,gs:null,mg:[],storm:{open:false,s:0,w:0,r:0,b:0,c:0}}}
+function newLife(){return {me:START_LIFE,opp:START_LIFE,log:[],start:Date.now(),t0:null,gs:null,mg:[],mid:null,storm:{open:false,s:0,w:0,r:0,b:0,c:0}}}
 // t0 = inici del cronòmetre (en Casual, de tot el matx) · gs = inici de la partida actual · mg = partides acabades del matx (Casual)
 function fresh(){return {v:2,seed:SEED_VER,decks:clone(DECKS0),deck:null,plans:seedPlans().concat(stubPlans("storm","Cycle Storm")),tournaments:[],loose:[],active:null,life:newLife(),
   settings:{rotate:false,wake:false},ui:{tab:"life",t:null,r:null,side:null,stScope:"all"},backup:{ts:null,sig:null},
@@ -732,8 +742,8 @@ function storeInfo(){
 // En mode Casual les vides van a part i no es guarda cap partida.
 const LIFE=()=>S.casual?S.casualLife:S.life;
 const timerLbl=()=>{const L=LIFE(),n=(L.mg||[]).length;if(!L.t0)return "▶ Inici partida";
-  const c=fmtClock((Date.now()-L.t0)/1000);return S.casual&&n?`■ P${n+1} · ${c}`:`■ Fi · ${c}`};
-// Comptadors de Cycle Storm: toca la meitat de dalt per sumar i la de baix per restar.
+  const c=fmtClock((Date.now()-L.t0)/1000);return n?`■ P${n+1} · ${c}`:`■ Fi · ${c}`};
+// Comptadors de Cycle Storm: toca la meitat dreta per sumar i l'esquerra per restar.
 const STORM_CTRS=[["s","Storm","storm"],["w","Blanc","w"],["r","Vermell","r"],["b","Negre","k"],["c","Incolor","c"]];
 const stormPanelH=st=>`<div class="spanel"><div class="sgrid">
   ${STORM_CTRS.map(([k,l,cls])=>`<div class="ctr ${cls}" data-act="ctr" data-k="${k}" role="button" aria-label="${l}"><i class="mid"></i>
@@ -745,16 +755,12 @@ const stormPanelH=st=>`<div class="spanel"><div class="sgrid">
   const stormOK=!S.casual&&S.deck==="storm"; // només amb Cycle Storm, i amagat fins que l'obres
   const mg=L.mg||[],wins=w=>mg.filter(g=>g.res===(w==="me"?"W":"L")).length;
   const half=(w,label)=>{const wide=w==="me"&&stormOK&&st.open;
-   return `<section class="half ${w} ${wide?"wide":""}"><div class="lifecol">
-    <div class="hl">${h(S.casual&&mg.length?label+" · "+wins(w):label)}</div>
-    <div class="num ${L[w]<=0?"dead":""}" id="n-${w}">${L[w]}</div>
+   return `<section class="half ${w} ${wide?"wide":""}"><div class="lifecol tz" data-w="${w}" role="group" aria-label="Vides ${h(label)}: toca a l'esquerra per restar i a la dreta per sumar">
+    <div class="hl">${h(mg.length?label+" · "+wins(w):label)}</div>
+    <div class="tzrow"><span class="sg">−</span><div class="num ${L[w]<=0?"dead":""}" id="n-${w}">${L[w]}</div><span class="sg">+</span></div>
+    <div class="tzh">mantén premut: ±5</div>
     <div class="delta" id="d-${w}"></div>
-    <div class="btns">
-      <button data-act="life" data-w="${w}" data-d="-5">−5</button>
-      <button class="big" data-act="life" data-w="${w}" data-d="-1">−1</button>
-      <button class="big" data-act="life" data-w="${w}" data-d="1">+1</button>
-      <button data-act="life" data-w="${w}" data-d="5">+5</button>
-    </div></div>
+    </div>
     ${w==="me"&&stormOK?(wide?stormPanelH(st):`<button class="shandle" data-act="stormopen" aria-label="Més comptadors">◫</button>`):""}
    </section>`};
   return `<div class="life ${S.settings.rotate?"rot":""}">
@@ -769,6 +775,26 @@ const stormPanelH=st=>`<div class="spanel"><div class="sgrid">
   </div>`;
 }
 const deltaT={};
+// Toc curt = ±1 segons el costat; mantenir premut = ±5 i es va repetint.
+let tzHold=null;
+function tzApply(d){
+  const H=tzHold;if(!H)return;changeLife(H.w,d);
+  H.z.classList.remove("fl-l","fl-r");void H.z.offsetWidth;H.z.classList.add(H.phys?"fl-r":"fl-l");
+  clearTimeout(H.z._t);H.z._t=setTimeout(()=>H.z.classList.remove("fl-l","fl-r"),200);
+}
+document.addEventListener("pointerdown",e=>{
+  const z=e.target.closest(".tz");if(!z||e.button>0)return;
+  const rc=z.getBoundingClientRect(),phys=e.clientX>rc.left+rc.width/2;
+  const right=z.dataset.w==="opp"&&S.settings.rotate?!phys:phys; // marcador girat: la seva dreta és la teva esquerra
+  clearTimeout(tzHold&&tzHold.t);
+  tzHold={z,w:z.dataset.w,d:right?1:-1,phys,big:false};
+  const rep=()=>{if(!tzHold)return;tzHold.big=true;tzApply(5*tzHold.d);tzHold.t=setTimeout(rep,500)};
+  tzHold.t=setTimeout(rep,450);
+});
+function tzEnd(cancel){if(!tzHold)return;clearTimeout(tzHold.t);if(!cancel&&!tzHold.big)tzApply(tzHold.d);tzHold=null}
+document.addEventListener("pointerup",()=>tzEnd(false));
+document.addEventListener("pointercancel",()=>tzEnd(true));
+document.addEventListener("contextmenu",e=>{if(e.target.closest(".tz"))e.preventDefault()});
 function updLife(w){
   const L=LIFE();
   for(const k of ["me","opp"]){const n=$("#n-"+k);if(n){n.textContent=L[k];n.classList.toggle("dead",L[k]<=0)}}
@@ -840,8 +866,8 @@ function gameFormH(g,opt){
    <label class="l">Durada (minuts)${opt.mode==="life"&&g.dur!=null?` · cronòmetre: ${fmtClock(g.dur)}`:""}</label><input class="f" id="f-dur" type="number" inputmode="decimal" value="${durMin(g.dur)}">
    <label class="l">Nota</label><input class="f" id="f-note" maxlength="140" placeholder="p. ex. Relic al T1, combo T3" value="${h(g.note)}">
    <div class="stack" style="margin-top:18px">
-     <button class="btn pri" data-act="gsave">${opt.mode==="life"?"Guardar i preparar la següent":"Guardar"}</button>
-     ${opt.mode==="life"?'<button class="btn" data-act="close">Continuar la partida</button><button class="btn ghost dng" data-act="lifereset">Descartar sense guardar</button>':""}
+     <button class="btn pri" data-act="gsave">Guardar</button>
+     ${opt.mode==="life"?'<button class="btn" data-act="gsaveend">Guardar i acabar el matx</button><p class="mu sm" style="margin:0">Amb «Guardar», si el matx (al millor de 3) encara no s\'ha decidit, les vides tornen a 20 i el temps continua.</p><button class="btn" data-act="close">Continuar la partida</button><button class="btn ghost dng" data-act="lifereset">Descartar sense guardar</button>':""}
      ${opt.mode==="edit"?'<button class="btn ghost dng" data-act="gdel">Esborrar partida</button>':""}
      ${opt.mode==="life"?"":'<button class="btn ghost" data-act="close">Cancel·lar</button>'}</div>`;
 }
@@ -850,9 +876,10 @@ function openGameForm(mode,round,game){
   let g;
   if(game) g=clone(game);
   else if(mode==="life"){const c=activeCtx();
-    g={res:L.me<=0&&L.opp>0?"L":L.opp<=0&&L.me>0?"W":null,start:suggestStart(c&&c.r),mullMe:0,mullOpp:0,lifeMe:L.me,lifeOpp:L.opp,note:"",dur:L.t0?Math.round((tEnd-L.t0)/1000):null}}
+    const prev=c&&!roundDone(c.r)?c.r:L.mid?{games:S.loose.filter(x=>x.mid===L.mid)}:null;
+    g={res:L.me<=0&&L.opp>0?"L":L.opp<=0&&L.me>0?"W":null,start:suggestStart(prev),mullMe:0,mullOpp:0,lifeMe:L.me,lifeOpp:L.opp,note:"",dur:L.t0?Math.round((tEnd-(L.gs||L.t0))/1000):null}}
   else g={res:null,start:suggestStart(round),mullMe:0,mullOpp:0,lifeMe:null,lifeOpp:null,note:"",dur:null};
-  const title=mode==="life"?"Fi de partida":!round?"Partida solta":mode==="edit"?`Partida ${round.games.indexOf(game)+1}`:`Partida ${round.games.length+1}`;
+  const title=mode==="life"?`Fi de la partida ${(S.life.mg||[]).length+1}`:!round?"Partida solta":mode==="edit"?`Partida ${round.games.indexOf(game)+1}`:`Partida ${round.games.length+1}`;
   openSheet(gameFormH(g,{mode,title}),{kind:"game",mode,round,game,tEnd,dur:g.dur==null?null:g.dur,
     vals:{res:g.res,start:g.start,mullMe:g.mullMe||0,mullOpp:g.mullOpp||0}});
 }
@@ -879,7 +906,7 @@ function tListH(){
      <div class="grow"><div class="t">${h(t.name)}</div><div class="s">${fmtDate(t.date)}${t.place?" · "+h(t.place):""} · ${pl(t.rounds.length,"ronda","rondes")} · ${tStatus(t)}</div></div>
      <span class="b">${tRecord(t)}</span><span class="chev">›</span></button>`).join(""):`<p class="empty">Encara no hi ha cap torneig amb ${h(deckName(S.deck))}.</p>`}
    ${loose.length?`<h4 class="mu" style="margin-top:22px">Partides soltes (${loose.length})</h4>
-     ${loose.reverse().map(g=>gameRowH(g,null)).join("")}`:""}
+     ${looseListH(loose)}`:""}
    ${olEntryH()}
    ${backupCardH()}`;
 }
@@ -888,11 +915,17 @@ function olEntryH(){
   return `<h4 class="mu" style="margin-top:22px">Online</h4><button class="li" data-act="olview"><div class="grow"><div class="t">Partides online · Endstep</div>
    <div class="s">${AUTH?(rows.length?`${pl(rows.length,"partida","partides")} · ${recTxt(g)} · ${pctTxt(g.pct)}`:"Enganxa-hi els GAME LOG"):"Cal connectar-se al núvol"}</div></div><span class="chev">›</span></button>`;
 }
-function gameRowH(g,i){
+// Partides soltes: les del mateix matx (millor de 3) van juntes.
+function looseGroups(list){const out=[],by={};for(const g of list){if(g.mid){if(!by[g.mid]){by[g.mid]={mid:g.mid,games:[],arch:"",archOther:""};out.push(by[g.mid])}by[g.mid].games.push(g)}else out.push({games:[g],arch:"",archOther:""})}return out}
+function looseListH(list){
+  return looseGroups(list).reverse().map(m=>{if(m.games.length<2)return gameRowH(m.games[0],null,true);const s=score(m);
+    return `<h4 class="mu" style="margin:14px 0 6px;text-transform:none;letter-spacing:0">Matx · <b style="color:var(--tx)">${s.w}-${s.l}${s.d?"-"+s.d:""}</b> · ${fmtStamp(m.games[0].ts)}</h4>${m.games.map((g,i)=>gameRowH(g,i,true)).join("")}`}).join("");
+}
+function gameRowH(g,i,loose){
   const bits=[g.start==="play"?"Jugant":g.start==="draw"?"Robant":null,`Mull ${g.mullMe||0}/${g.mullOpp||0}`,
     g.lifeMe!=null||g.lifeOpp!=null?`Vides ${g.lifeMe==null?"?":g.lifeMe}–${g.lifeOpp==null?"?":g.lifeOpp}`:null,
     g.dur!=null?`${Math.max(1,Math.round(g.dur/60))} min`:null].filter(Boolean).join(" · ");
-  const act=i==null?`data-act="loose" data-id="${g.id}"`:`data-act="gedit" data-i="${i}"`;
+  const act=i==null||loose?`data-act="loose" data-id="${g.id}"`:`data-act="gedit" data-i="${i}"`;
   return `<button class="li" ${act}><span class="b ${resCls[g.res]||"none"}">${i==null?"":"P"+(i+1)+" · "}${resLbl[g.res]||"?"}</span>
    <div class="grow"><div class="s" style="color:var(--tx)">${bits}</div>${g.note?`<div class="s">${h(g.note)}</div>`:""}</div><span class="chev">›</span></button>`;
 }
@@ -1278,7 +1311,11 @@ function scopeData(scope){
   const ts=scope==="all"?DT():scope==="loose"?[]:DT().filter(t=>t.id===scope);
   const rows=[];// {g,t,r,i}
   for(const t of ts)for(const r of t.rounds)r.games.forEach((g,i)=>rows.push({g,t,r,i}));
-  if(scope==="loose")DL().forEach(g=>rows.push({g,t:null,r:null,i:null}));
+  if(scope==="loose"){
+    const ms=looseGroups(DL());
+    for(const m of ms)m.games.forEach((g,i)=>rows.push({g,t:null,r:m.games.length>1?m:null,i}));
+    return{ts:[],rows,rounds:ms.filter(m=>m.games.length>1)};
+  }
   return{ts,rows,rounds:ts.flatMap(t=>t.rounds)};
 }
 function statRowH(name,r,sub){
@@ -1301,8 +1338,8 @@ function statsH(){
   const timed=games.filter(g=>g.dur!=null),avg=timed.length?timed.reduce((s,g)=>s+g.dur,0)/timed.length:null;
   const sub=r=>`${recTxt(r)} · ${pl(r.n,"partida","partides")}`;
   let html=head+`<div class="tiles">
-    ${scope!=="loose"?`<div class="tile"><div class="k">${scope==="online"?"Matxs":"Rondes"}</div><div class="v">${pctTxt(rR.pct)}</div><div class="s">${recTxt(rR)} · ${pl(rR.n,"acabada","acabades")}</div></div>`:""}
-    <div class="tile"${scope==="loose"?' style="grid-column:1/-1"':""}><div class="k">Partides</div><div class="v">${pctTxt(gR.pct)}</div><div class="s">${recTxt(gR)} · ${pl(gR.n,"jugada","jugades")}</div></div>
+    ${scope!=="loose"||rounds.length?`<div class="tile"><div class="k">${scope==="online"||scope==="loose"?"Matxs":"Rondes"}</div><div class="v">${pctTxt(rR.pct)}</div><div class="s">${recTxt(rR)} · ${pl(rR.n,"acabada","acabades")}</div></div>`:""}
+    <div class="tile"${scope==="loose"&&!rounds.length?' style="grid-column:1/-1"':""}><div class="k">Partides</div><div class="v">${pctTxt(gR.pct)}</div><div class="s">${recTxt(gR)} · ${pl(gR.n,"jugada","jugades")}</div></div>
     ${avg!=null?`<div class="tile" style="grid-column:1/-1"><div class="k">Durada mitjana d'una partida</div><div class="v">${Math.round(avg/60)} min</div><div class="s">${pl(timed.length,"partida cronometrada","partides cronometrades")}</div></div>`:""}</div>
    <div class="card"><h4 class="mu">Jugant vs robant</h4>
     ${statRowH("Començant jugant",play,sub(play))}${statRowH("Començant robant",draw,sub(draw))}
@@ -1450,7 +1487,7 @@ const A={
   stormclose(){const L=LIFE();if(L.storm)L.storm.open=false;save();render()},
   ctr(d,el,e){
     const st=LIFE().storm;if(!st)return;
-    const rc=el.getBoundingClientRect(),up=(e&&e.clientY!=null?e.clientY:rc.top)<rc.top+rc.height/2;
+    const rc=el.getBoundingClientRect(),up=(e&&e.clientX!=null?e.clientX:rc.right)>rc.left+rc.width/2; // dreta suma, esquerra resta
     st[d.k]=Math.max(0,(st[d.k]||0)+(up?1:-1));save();
     const n=$("#n-s"+d.k);if(n)n.textContent=st[d.k];
     el.classList.remove("fu","fd");void el.offsetWidth;el.classList.add(up?"fu":"fd");
@@ -1462,6 +1499,9 @@ const A={
     if(S.casual){ // en Casual només tornen les vides a 20: el temps i el marcador del matx continuen
       if(L.log.length&&!confirm("Tornar les vides a 20? El temps continua."))return;
       L.me=L.opp=START_LIFE;L.log=[];save();closeSheet();render();toast("Vides a 20 · el temps continua");return}
+    if((L.mg||[]).length){ // a mig matx: només es descarta aquesta partida, el temps continua
+      if(!confirm("Descartar aquesta partida sense guardar-la? Les anteriors del matx ja estan guardades i el temps continua."))return;
+      L.me=L.opp=START_LIFE;L.log=[];L.gs=Date.now();save();closeSheet();render();toast("Partida descartada · el temps continua");return}
     if((L.log.length||L.t0)&&!confirm("Descartar aquesta partida sense guardar-la?"))return;
     S.life=newLife();
     save();closeSheet();render();toast("Partida descartada")},
@@ -1472,6 +1512,7 @@ const A={
       ${c?`<button class="btn" data-act="goround">Anar a ${rlLong(c.r).toLowerCase()==="final"?"la final":rlLong(c.r)}</button>`:""}
       <button class="btn" data-act="rotate">${S.settings.rotate?"✓ ":""}Girar el marcador del rival</button>
       <button class="btn" data-act="wake">${S.settings.wake?"✓ ":""}Mantenir la pantalla encesa</button>
+      ${!S.casual&&(S.life.mg||[]).length?'<button class="btn" data-act="matchend">Acabar el matx i aturar el temps</button>':""}
       <button class="btn ghost dng" data-act="lifereset">${S.casual?"Tornar les vides a 20 (el temps continua)":"Descartar la partida sense guardar"}</button>
       <button class="btn ghost" data-act="close">Tancar</button></div>`,{kind:"menu"})},
   rotate(){S.settings.rotate=!S.settings.rotate;save();closeSheet();render()},
@@ -1479,16 +1520,28 @@ const A={
   sidesheet(d){const p=S.plans.find(x=>x.id===d.id);if(!p)return;
     openSheet(`<h3>Side vs ${h(p.name)}</h3>${sideBlockH(p,false)}<button class="btn" data-act="close" style="margin-top:16px">Tancar</button>`,{kind:"side"})},
   goround(){const c=activeCtx();if(!c)return;closeSheet();S.ui.tab="tour";S.ui.t=c.t.id;S.ui.r=c.r.id;save();render();arm()},
+  gsaveend(){SH.endMatch=true;A.gsave()},
+  matchend(){if(!confirm("Acabar el matx i aturar el temps? Les partides guardades es queden."))return;S.life=newLife();save();closeSheet();render();toast("Matx acabat")},
   gsave(){
     const g=readGame();
     if(!g.res){toast("Tria el resultat");return}
     if(SH.mode==="life"){
-      const tgt=$("#f-target").value,c=activeCtx();
-      const full=Object.assign(g,{id:uid(),ts:Date.now(),tStart:S.life.t0,tEnd:SH.tEnd,log:S.life.log.map(e=>[e.w==="me"?0:1,e.d])});
-      let msg;
-      if(tgt==="round"&&c&&!roundDone(c.r)){c.r.games.push(full);msg=`Guardada a ${rl(c.r)}: ${roundRes(c.r).txt}${roundDone(c.r)?" · ronda acabada":""}`}
-      else{full.deck=S.deck;S.loose.push(full);msg="Guardada com a partida solta"}
-      S.life=newLife();save();closeSheet();render();toast(msg);
+      const tgt=$("#f-target").value,c=activeCtx(),L=S.life,now=Date.now();
+      const full=Object.assign(g,{id:uid(),ts:now,tStart:L.gs||L.t0,tEnd:SH.tEnd,log:L.log.map(e=>[e.w==="me"?0:1,e.d])});
+      let msg,games;
+      if(tgt==="round"&&c&&!roundDone(c.r)){c.r.games.push(full);games=c.r.games;msg=`Guardada a ${rl(c.r)}`}
+      else{L.mid=L.mid||uid();full.deck=S.deck;full.mid=L.mid;S.loose.push(full);games=S.loose.filter(x=>x.mid===L.mid);msg="Partida solta guardada"}
+      const sc=score({games}),over=SH.endMatch||sc.w>=2||sc.l>=2||games.length>=3;
+      if(over){
+        msg+=` · matx ${sc.w}-${sc.l}${sc.d?"-"+sc.d:""}${L.t0?" · "+fmtClock((now-L.t0)/1000):""}`;
+        S.life=newLife();
+      }else{ // el matx continua: vides a 20 i el cronòmetre segueix
+        (L.mg=L.mg||[]).push({res:g.res,dur:g.dur});
+        L.me=L.opp=START_LIFE;L.log=[];L.gs=now;
+        if(L.storm)for(const [k] of STORM_CTRS)L.storm[k]=0;
+        msg+=` · ${sc.w}-${sc.l} · partida ${games.length+1}, el temps continua`;
+      }
+      save();closeSheet();render();toast(msg);
     }else if(SH.mode==="edit"){Object.assign(SH.game,g);save();closeSheet();render();toast("Partida actualitzada")}
     else{SH.round.games.push(Object.assign(g,{id:uid(),ts:Date.now()}));save();closeSheet();render();toast("Partida afegida")}
   },

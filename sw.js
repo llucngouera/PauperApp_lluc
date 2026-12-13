@@ -1,7 +1,7 @@
 // Service worker: guarda l'app a la memòria cau perquè funcioni sense connexió.
 // Canvia el número de versió cada cop que pugis una versió nova de l'app
 // (ha de coincidir amb APP_VERSION a index.html).
-const CACHE = "spywalls-v19";
+const CACHE = "spywalls-v20";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 const PAGE_TIMEOUT_MS = 2500;
 
