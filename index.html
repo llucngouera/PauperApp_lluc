@@ -335,7 +335,7 @@ const VALS=["Favorable","Parell","Desfavorable","Sense dades"];
 const CONFS=["Alta","Mitjana","Baixa"];
 const PHASES={swiss:"Suís",top8:"Top 8",top4:"Top 4",final:"Final"};
 const START_LIFE=20, MERGE_MS=2500;
-const APP_VERSION=25; // ha de coincidir amb el número de sw.js
+const APP_VERSION=26; // ha de coincidir amb el número de sw.js
 
 /* ============ Utilitats ============ */
 const $=s=>document.querySelector(s);
@@ -690,6 +690,7 @@ function up(){
   if(u.tab==="tour"&&u.r){u.r=null;save();render();return true}
   if(u.tab==="tour"&&u.t){u.t=null;save();render();return true}
   if(u.tab==="side"&&u.side){u.side=null;save();render();return true}
+  if(u.tab==="side"&&u.sg&&!sideQ.trim()){A.sgback();return true}
   if(u.tab!=="life"){u.tab="life";save();render();return true}
   return false;
 }
@@ -1030,11 +1031,38 @@ function sideH(){
    <div class="stack" style="margin-top:16px"><button class="btn slim" data-act="pnew">＋ Nou arquetip</button>
    ${S.deck==="spy"?`<button class="btn slim ghost dng" data-act="preset">Restaurar plans de l'Excel</button>`:""}</div>`;
 }
+// Grups de la guia (p. ex. Blue → Control/Tempo). Només si els plans del deck en tenen.
+const GRP_ORDER=["Blue","Non-Blue","Combo"],SUB_ORDER=["Control","Tempo","Midrange","Aggro","Misc.","Graveyard"];
+const NOGRP="Sense grup";
+function grpTree(){
+  const ps=DP();if(!ps.some(p=>p.grp))return null;
+  const t=new Map();
+  for(const p of ps){const g=p.grp||NOGRP,s=p.grp?(p.sub||""):"";if(!t.has(g))t.set(g,new Map());const m=t.get(g);if(!m.has(s))m.set(s,[]);m.get(s).push(p)}
+  const rank=g=>{const i=GRP_ORDER.indexOf(g);return g===NOGRP?99:i<0?50:i};
+  const srank=s=>{const i=SUB_ORDER.indexOf(s);return i<0?50:i};
+  return new Map([...t.entries()].sort((a,b)=>rank(a[0])-rank(b[0])).map(([g,m])=>[g,new Map([...m.entries()].sort((a,b)=>srank(a[0])-srank(b[0])))]));
+}
+const grpCount=m=>[...m.values()].reduce((n,a)=>n+a.length,0);
+function planRowH(p,q){
+  return `<button class="li" data-act="popen" data-id="${p.id}"><span class="dot ${valCls(p.val)}"></span>
+    <div class="grow"><div class="t">${h(p.name)}</div><div class="s">${h(p.val||"")}${p.meta!=null?" · meta "+p.meta+"%":""}${p.ins.length||p.outs.length?` · +${sum(p.ins)}/−${sum(p.outs)}`:p.pla?" · sense canvis":" · sense pla"}${q&&(p.alias||[]).some(a=>a.toLowerCase().includes(q))?" · inclou "+h(p.alias.filter(a=>a.toLowerCase().includes(q)).join(", ")):""}</div></div><span class="chev">›</span></button>`;
+}
 function sideListH(){
-  const q=sideQ.trim().toLowerCase();
+  const q=sideQ.trim().toLowerCase(),tree=q?null:grpTree(),u=S.ui;
+  if(tree){
+    if(u.sg&&!tree.has(u.sg)){u.sg=null;u.ss=null}
+    if(!u.sg)return [...tree.entries()].map(([g,m])=>`<button class="li" data-act="sgo" data-g="${h(g)}"><div class="grow"><div class="t">${h(g)}</div>
+      <div class="s">${h([...m.keys()].filter(Boolean).join(" · ")||"")}${[...m.keys()].some(Boolean)?" · ":""}${pl(grpCount(m),"arquetip","arquetips")}</div></div><span class="chev">›</span></button>`).join("");
+    const m=tree.get(u.sg),subs=[...m.keys()],one=subs.length<2;
+    if(u.ss!=null&&!m.has(u.ss))u.ss=null;
+    const back=(lbl)=>`<button class="btn slim ghost" data-act="sgback" style="width:auto;margin:0 0 10px;padding:0 4px">‹ ${h(lbl)}</button>`;
+    if(!one&&u.ss==null)return back("Tots els grups")+subs.map(s=>`<button class="li" data-act="ssub" data-s="${h(s)}"><div class="grow"><div class="t">${h(s||"Altres")}</div>
+      <div class="s">${h(m.get(s).map(p=>p.name).join(", "))}</div></div><span class="chev">›</span></button>`).join("");
+    const list=(one?m.get(subs[0]):m.get(u.ss)).slice().sort((a,b)=>((b.meta==null?-1:b.meta)-(a.meta==null?-1:a.meta))||a.name.localeCompare(b.name));
+    return back(one?"Tots els grups":u.sg)+`<h4 class="mu" style="margin:0 0 8px">${h(u.sg)}${one||!u.ss?"":" · "+h(u.ss)}</h4>`+list.map(p=>planRowH(p,"")).join("");
+  }
   const ps=plansSorted().filter(p=>!q||q.split(/\s+/).every(w=>(p.name+" "+(p.alias||[]).join(" ")).toLowerCase().includes(w)));
-  return ps.map(p=>`<button class="li" data-act="popen" data-id="${p.id}"><span class="dot ${valCls(p.val)}"></span>
-    <div class="grow"><div class="t">${h(p.name)}</div><div class="s">${h(p.val||"")}${p.meta!=null?" · meta "+p.meta+"%":""}${p.ins.length||p.outs.length?` · +${sum(p.ins)}/−${sum(p.outs)}`:" · sense pla"}${q&&(p.alias||[]).some(a=>a.toLowerCase().includes(q))?" · inclou "+h(p.alias.filter(a=>a.toLowerCase().includes(q)).join(", ")):""}</div></div><span class="chev">›</span></button>`).join("")
+  return ps.map(p=>planRowH(p,q)).join("")
     ||`<p class="empty">Cap arquetip coincideix amb «${h(sideQ)}».</p>`;
 }
 function bindSearch(){
@@ -1072,9 +1100,16 @@ function pFormH(p){
    <label class="l">ENTREN (una carta per línia: «2 Faerie Macabre»)</label><textarea class="f" id="f-pi">${h(fmtLines(p.ins,"+"))}</textarea>
    <label class="l">SURTEN</label><textarea class="f" id="f-po">${h(fmtLines(p.outs,"−"))}</textarea>
    <div id="f-pchk"></div>
+   ${grpSelH(p)}
    <label class="l">Pla de joc</label><textarea class="f" id="f-pp" style="min-height:150px">${h(p.pla)}</textarea>
    <div class="stack" style="margin-top:18px"><button class="btn pri" data-act="psave">Guardar</button>
    ${p.id?'<button class="btn ghost dng" data-act="pdel">Esborrar arquetip</button>':""}<button class="btn ghost" data-act="close">Cancel·lar</button></div>`;
+}
+function grpSelH(p){
+  const tree=grpTree();if(!tree)return"";
+  const opts=[];for(const [g,m] of tree)if(g!==NOGRP)for(const s of m.keys())opts.push([g,s]);
+  const cur=p.id?[p.grp||"",p.sub||""]:[S.ui.sg&&S.ui.sg!==NOGRP?S.ui.sg:"",S.ui.ss||""];
+  return `<label class="l">Grup</label><select class="f" id="f-pg"><option value="">${NOGRP}</option>${opts.map(([g,s])=>{const v=g+"|"+s;return `<option value="${h(v)}" ${cur[0]===g&&cur[1]===s?"selected":""}>${h(g)}${s?" · "+h(s):""}</option>`}).join("")}</select>`;
 }
 function pFormMount(){
   const chk=()=>{const w=sideChecks(parseLines($("#f-pi").value),parseLines($("#f-po").value));
@@ -1637,6 +1672,9 @@ const A={
   },
   /* side */
   popen(d){S.ui.side=d.id;save();render();arm()},
+  sgo(d){S.ui.sg=d.g;S.ui.ss=null;save();render();arm()},
+  ssub(d){S.ui.ss=d.s;save();render();arm()},
+  sgback(){const u=S.ui,tree=grpTree(),m=tree&&tree.get(u.sg);if(u.ss!=null&&m&&m.size>1)u.ss=null;else{u.sg=null;u.ss=null}save();render()},
   pnew(d){openSheet(pFormH({name:d.name||"",val:"Sense dades",conf:"Baixa",wr:null,meta:null,ins:[],outs:[],pla:""}),{kind:"p",mount:pFormMount})},
   pedit(d){const p=S.plans.find(x=>x.id===d.id);openSheet(pFormH(p),{kind:"p",p,mount:pFormMount})},
   psave(){
@@ -1644,6 +1682,7 @@ const A={
     const dup=planByName(name);if(dup&&dup!==SH.p){toast("Ja existeix un arquetip amb aquest nom");return}
     const f={name,val:$("#f-pv").value,conf:$("#f-pc").value,wr:num($("#f-pw").value),meta:num($("#f-pm").value),
       ins:parseLines($("#f-pi").value),outs:parseLines($("#f-po").value),pla:$("#f-pp").value.trim()};
+    const gs=$("#f-pg");if(gs){const [g,s]=gs.value?gs.value.split("|"):["",""];f.grp=g||null;f.sub=g?s:null}
     if(SH.p){
       const old=SH.p.name;
       if(old!==name)for(const t of DT())for(const r of t.rounds)if(r.arch===old)r.arch=name; // manté les rondes enllaçades
